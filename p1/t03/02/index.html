@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>现浇梁支架预压与沉降观测｜高速铁路桥隧施工与维护</title><style>
+:root{color-scheme:dark;--bg:#0a1522;--panel:#112538;--ink:#eaf4fc;--muted:#b1c8d6;--cyan:#80e5de;--line:#34536b;--amber:#ffc17d;--mono:Consolas,"Microsoft YaHei",monospace}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% -8%,#153b50,transparent 56%),var(--bg);color:var(--ink);font:16px/1.55 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input[type=text],input[type=number],textarea{background:#152d40;border:1px solid #3e6176;border-radius:5px;padding:7px 12px}button{cursor:pointer}button:hover:enabled{border-color:#81c9d4;background:#1e4152}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffc17d;outline-offset:2px}button:disabled{opacity:.5;cursor:default}input[type=range]{accent-color:var(--amber);max-width:100%}select,textarea,input{max-width:100%}textarea{width:100%;min-height:60px}header.course{padding:9px clamp(13px,3.6vw,66px);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0a1928;border-bottom:1px solid var(--line)}.course-brand{display:flex;gap:11px;align-items:center;font-weight:700;letter-spacing:.035em}.course-brand svg{width:40px;height:29px;stroke:var(--cyan);fill:none;stroke-width:1.7}.course-tools,.controls,.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.course-tools button{font-size:14px;padding:5px 10px;background:transparent}main.course-main{max-width:1660px;margin:0 auto;padding:clamp(14px,2.4vh,26px) clamp(12px,3.6vw,66px) 18px}.course-meta,.eyebrow,.smallcap{font:600 13px/1.5 var(--mono);letter-spacing:.06em;color:#96c8d8}.course-title{font-size:clamp(27px,3vw,48px);letter-spacing:.015em;line-height:1.3;margin:4px 0 17px}.course-grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr);gap:15px;align-items:stretch}.course-board,#panel{border:1px solid var(--line);border-radius:9px;overflow:hidden}.course-board{display:flex;flex-direction:column;background:#0c1f2e}.course-bar{background:#11293a;padding:9px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.course-bar b:before{content:"";display:inline-block;height:12px;width:3px;margin-right:9px;background:var(--cyan)}.course-bar button{padding:4px 10px;font-size:14px}#scene{position:relative;isolation:isolate;min-height:365px;flex:1;background-color:#0d2332;background-image:linear-gradient(#5595ac13 1px,transparent 1px),linear-gradient(90deg,#5595ac13 1px,transparent 1px),radial-gradient(ellipse at center,#173c4b 0,transparent 85%);background-size:28px 28px,28px 28px,100% 100%;display:flex;flex-direction:column;justify-content:center}#scene>svg{display:block;width:100%;height:auto;max-height:68vh}svg text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}#panel{padding:clamp(16px,1.7vw,26px);background:linear-gradient(140deg,#172f42,#112133);min-width:0}h2{font-size:clamp(21px,1.85vw,29px);margin:6px 0 10px;line-height:1.35}h3{font-size:18px;margin:8px 0}p{margin:6px 0 13px}.note,.feedback{background:#173244;border-left:3px solid #70cdd6;border-radius:3px;margin:12px 0;padding:10px 12px;color:#d0e5ec}.ok,.success{color:#a0efd1}.warn,.error{color:#ffbc91}.choices{display:grid;gap:7px}.primary,button.primary:hover:enabled{background:#88e8df;color:#0b3038;border-color:#98e8e0;font-weight:bold}.legend{font-size:13px;color:var(--muted)}.course-foot{color:#95b3c6;font-size:13px;margin-top:10px}.course-guide{background:#122a3d;color:var(--ink);border:1px solid #47778b;border-top:3px solid var(--cyan);border-radius:7px;max-width:min(560px,94vw);padding:22px}.course-guide::backdrop{background:#030c18d4}.course-guide form{text-align:right}.course-guide p{white-space:pre-line}svg [tabindex]{cursor:pointer}@media(max-width:850px){.course-grid{grid-template-columns:minmax(0,1.6fr) minmax(272px,1fr)}#panel{padding:14px}}@media(max-width:730px){.course-grid{grid-template-columns:1fr}#scene{min-height:255px}main.course-main{padding:13px 12px}.course-title{margin:4px 0 12px}.course-brand{font-size:14px}.course-brand svg{width:30px}.course-tools{gap:4px}.course-tools button{font-size:12px;padding:4px 6px}.course-bar{padding:7px 10px}}
+
+.spot:hover>rect,.spot:focus>rect,.spot:focus path{stroke:#ffd397;stroke-width:3}.spot:focus-visible{outline:2px solid #ffc17b}.brow{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.blist{display:grid;gap:7px;margin:12px 0}.brow button,.blist button{font-size:15px}.bcapt{border-top:1px solid #365365;background:#112938;padding:10px 16px;color:#c0d5e1;font-size:14px}.readings{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.readings th,.readings td{padding:6px;border-bottom:1px solid #365365;text-align:left}.readings th{color:#8ddbe0}.datum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#153143;padding:7px 10px;margin:5px 0;font-size:15px}.datum b{color:#ffc488}.note.warn{border-color:#ee9b60;background:#352c29;color:#ffd8ab}.note.ok{background:#153830;border-color:#79d7b3}.control-range{display:grid;color:#c1d7e2;gap:6px}#scene>svg{width:100%;max-height:none;touch-action:manipulation}#scene{justify-content:space-between;padding-top:12px}.course-board{min-width:0}.course-grid{align-items:stretch}.course-guide{max-height:85vh;overflow:auto}@media(max-width:730px){#scene{min-height:0}}</style></head><body><header class="course"><div class="course-brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M1 20h42M5 23C10 2 34 2 39 23M11 12v8m6-12v12m6-13v13m6-11v11m5-7v7M5 19v6m34-6v6"/></svg>高速铁路桥隧施工与维护</div><div class="course-tools"><button id="guideBtn">授课指引</button><button id="fullBtn">全屏</button></div></header><main class="course-main"><div class="course-meta">项目一　/　任务 1.3　简支梁桥现场浇筑法</div><h1 class="course-title">现浇梁支架预压与沉降观测</h1><div class="course-grid"><section class="course-board"><div class="course-bar"><b>课堂操作区</b><button id="reset">重新演练</button></div><div id="scene"></div></section><aside id="panel"></aside></div><div class="course-foot">高速铁路桥梁上部结构施工</div></main><dialog id="courseGuide" class="course-guide"><h2>授课指引</h2><p>读取同一支架测点在加载前、满载及卸载后的标高。用满载与卸载后的差值计算回弹，用加载前与卸载后的差值计算残余沉降。数据为教学示例。</p><form method="dialog"><button>返回课堂</button></form></dialog><script>(()=>{const g=document.getElementById('courseGuide');document.getElementById('guideBtn').onclick=()=>g.showModal();document.getElementById('reset').onclick=()=>location.reload();const b=document.getElementById('fullBtn');b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{b.textContent='请按 F11'}};document.addEventListener('fullscreenchange',()=>b.textContent=document.fullscreenElement?'退出全屏':'全屏')})()</script><script>'use strict';
+const $=s=>document.querySelector(s), box=$('#scene'),aside=$('#panel'), gold='#ffbd74',mint='#80e4d2',blue='#83c8ec',dim='#a6becc';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const txt=(x,y,s,sz=19,c='#e7f5fa',a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" text-anchor="${a}" dominant-baseline="middle">${esc(s)}</text>`;
+const path=(d,stroke='#91b4c2',w=3,fill='none',extra='')=>`<path d="${d}" stroke="${stroke}" stroke-width="${w}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const rect=(x,y,w,h,fill='#274753',stroke='#7898a5',r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" rx="${r}"/>`;
+const circ=(x,y,r=7,fill=mint,stroke='#123244')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const hit=(id,g,label)=>`<g role="button" class="spot" tabindex="0" aria-label="${esc(label||id)}" data-hit="${id}">${g}</g>`;
+const tag=(id,x,y,label,on=false,w=114)=>hit(id,rect(x-w/2,y-17,w,34,on?'#774925':'#15323f',on?gold:'#7496a6',5)+txt(x,y+1,label,16,on?'#ffda9c':'#e0eff5'),label);
+const arrow=(x,y,u,v,c=mint,w=3)=>{let a=Math.atan2(v-y,u-x),L=10;return path('M'+x+' '+y+'L'+u+' '+v,c,w)+path('M'+(u-L*Math.cos(a-.48))+' '+(v-L*Math.sin(a-.48))+'L'+u+' '+v+'L'+(u-L*Math.cos(a+.48))+' '+(v-L*Math.sin(a+.48)),c,w)};
+const btn=(id,name,primary=false)=>`<button data-hit="${id}" class="${primary?'primary':''}">${esc(name)}</button>`;
+const row=(s)=>'<div class="brow">'+s+'</div>';
+const list=(s)=>'<div class="blist">'+s+'</div>';
+const dataCard=(a,b)=>'<div class="datum"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>';
+const scrollNum=(id,min,max,val,label)=>`<label class="control-range"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" value="${val}"></label>`;
+let hint='',hintState='',saved=[],completion=false;
+function note(text,type=''){hint=text;hintState=type}
+function make(svg,caption,phase,title,instruction,controls,def){
+ const defs='<defs><pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#273a3c"/><path d="M-2 12L12 -2M7 19l13 -13" stroke="#46514b"/></pattern><pattern id="conc" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#42636e"/><path d="M3 3l3 2M9 10h2" stroke="#71909b"/></pattern><pattern id="water" width="23" height="9" patternUnits="userSpaceOnUse"><rect width="23" height="9" fill="#173e50"/><path d="M0 4q5 -2 10 0t12 0" fill="none" stroke="#356977"/></pattern></defs>';
+ box.innerHTML='<svg viewBox="0 0 760 390" role="group" aria-label="'+esc(caption)+'">'+defs+svg+'</svg><div class="bcapt">'+esc(caption)+'</div>';
+ aside.innerHTML='<div class="eyebrow">'+esc(phase)+'</div><h2>'+esc(title)+'</h2><p>'+esc(instruction)+'</p>'+controls+'<div class="note '+hintState+'" aria-live="polite">'+esc(hint||def)+'</div>';
+ box.dataset.complete=completion?'true':'false';
+}
+document.addEventListener('click',e=>{let h=e.target.closest('[data-hit]');if(h)act(h.dataset.hit)});
+document.addEventListener('keydown',e=>{const h=e.target.closest('g[data-hit]');if(h&&['Enter',' '].includes(e.key)){e.preventDefault();act(h.dataset.hit)}});
+const slab=(x,y,w,h=12)=>rect(x,y,w,h,'url(#conc)','#93acb1');
+function pier(x,y,h){return path(`M${x-21} ${y}h42v10l-11 6v${h-16}h-20v-${h-16}l-11 -6z`,'#759da8',2,'url(#conc)')}
+function table(head,rows){return '<table class="readings"><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+
+
+
+const obs=[{name:'加载前',h:10.000,y:174},{name:'满载',h:9.982,y:210},{name:'卸载后',h:9.994,y:186}];
+let phase=0,read=0,seen=new Set(),pair=[];
+function act(id){
+ if(id[0]==='t'){const i=+id.slice(1);read=i;note('当前标高 '+obs[i].h.toFixed(3)+' m。');}
+ if(id==='record'&&phase===0){
+ if(read!==seen.size)note('按加载前、满载、卸载后的采样顺序记录标高。','warn');else{seen.add(read);if(seen.size===3){phase=1;note('三次数据齐全。请在折线图中选择构成回弹量的两个测点。','ok')}else{read++;note('本次读数已记入观测表。','ok')}}
+ }if(id.startsWith('p')&&phase>0&&phase<3){const i=+id.slice(1);pair=pair.includes(i)?pair.filter(x=>x!==i):[...pair,i];note('')}
+ if(id==='calc'&&phase>0&&phase<3){
+ const right=phase===1?[1,2]:[0,2],v=document.querySelector('#mm').value.trim();
+ if(pair.length!==2||!right.every(x=>pair.includes(x)))note(phase===1?'恢复变形应比较满载到卸载后的变化。':'残余沉降要比较加载前和卸载后两个稳定时点。','warn');
+ else if(v===''||+v!==(phase===1?12:6)) note('标高单位为米。计算所选两次读数的绝对差，再换算为毫米。','warn');
+ else{phase++;pair=[];completion=phase===3;note(completion?'记录完成。总沉降18 mm，其中卸载回弹12 mm、残余沉降6 mm。':'回弹量正确。请标出用于计算残余沉降的两点。','ok')}
+ }draw()
+}
+function draw(){
+ let s='';
+ if(!phase){let y=obs[read].y; s=txt(35,33,'支架跨中测点 M',21,mint,'start')+rect(40,313,684,31,'url(#soil)','#65685c');
+ [165,260,355,450,545].forEach(x=>s+=path('M'+x+' 314V'+(y+14)+'L'+(x+75)+' 314','#83aabb',3));s+=slab(116,y,520,14)+circ(380,y,7,gold)+txt(380,y+40,'M',19,gold);
+ if(read===1)for(let x=184;x<=540;x+=72)s+=rect(x,y-37,65,35,'#8e6347',gold,2);
+ s+=txt(380,78,obs[read].name+'　'+obs[read].h.toFixed(3)+' m',27,gold);obs.forEach((a,i)=>s+=tag('t'+i,186+i*195,365,a.name,read===i));
+ }else{
+ let xs=[140,380,620],ys=[95,268,151];s+=txt(34,36,'测点标高 / m',19,mint,'start');
+ [0,1,2].forEach(i=>{s+=path('M94 '+ys[i]+'H690','#406072',1,'none','stroke-dasharray="5 5"')});
+ s+=path('M140 95L380 268L620 151',blue,4);
+ obs.forEach((ob,i)=>{s+=hit('p'+i,circ(xs[i],ys[i],19,pair.includes(i)?gold:'#234f60',pair.includes(i)?gold:mint)+txt(xs[i],ys[i],['A','B','C'][i],17,pair.includes(i)?'#382615':'#eef7f8')+txt(xs[i],ys[i]-34,ob.h.toFixed(3),18),'测点'+i);s+=txt(xs[i],320,ob.name,18)});
+ }
+ let ctr=table(['采样时点','测点标高 / m'],obs.map((o,i)=>[o.name,seen.has(i)?o.h.toFixed(3):'待记录']));
+ if(!phase)ctr+=btn('record','记录当前标高',true);
+ else if(phase<3)ctr+=row([0,1,2].map(i=>btn('p'+i,(pair.includes(i)?'✓ ':'')+['A','B','C'][i])).join(''))+'<label>变形量 / mm <input id="mm" type="number" min="0" style="width:90px"></label>'+row(btn('calc','核对测点与计算值',true));
+ else ctr+=dataCard('可恢复变形','12 mm')+dataCard('残余沉降','6 mm');
+ make(s,'教学观测示例 · 图中变形已放大',phase===0?'01 / 采样记录':'02 / 变形分解',['记录三个时点的标高','标记卸载回弹','标记残余沉降','沉降观测记录'][phase],phase===0?'按荷载历程，把同一测点的三次标高记入观测表。':phase===3?'对照曲线解释为什么卸载后没有完全回到初始标高。':'在图中选取计算所需的两点，并填写差值。',ctr,'以同一高程基准比较观测值。')
+}draw();
+</script></body></html>

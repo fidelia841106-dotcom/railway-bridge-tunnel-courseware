@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>钻孔灌注桩施工工序交互推演｜高速铁路桥隧施工与维护</title>
+<style>
+:root{color-scheme:light;--paper:#fffefa;--page:#edf2ef;--ink:#193b3c;--muted:#486762;--rule:#cad9d4;--teal:#15695e;--pale:#e7f4ed;--orange:#924019;--warm:#ffecdd;--red:#982c25;--rose:#fff0ed;font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--page)}main{max-width:1500px;margin:auto;padding:clamp(12px,2.45vw,35px)}
+button,select,textarea{font:inherit;color:inherit}button,select{padding:7px 10px;min-height:39px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+button{cursor:pointer}button:hover:enabled{border-color:var(--teal)}button:disabled,select:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ab551f;outline-offset:2px}
+header,.tabs,.actions,.rowhead,.reader-nav,.form-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;align-items:start;margin-bottom:17px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,40px);line-height:1.3}h2{font-size:21px}h3{font-size:15px}.helper{font-size:.88rem;color:var(--muted)}header .helper{margin-bottom:3px}
+.tabs{margin-bottom:12px}.tabs button[aria-pressed=true]{border-color:var(--teal);background:var(--pale);font-weight:700;color:var(--teal)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(282px,1fr);gap:13px;align-items:start}
+.panel,.figure,.pool,.map-panel{border:1px solid var(--rule);border-radius:10px;background:var(--paper);min-width:0}.panel,.pool,.map-panel{padding:clamp(12px,1.65vw,21px)}
+.figure{margin:0;overflow:hidden}.figure figcaption{padding:10px 16px;border-bottom:1px solid var(--rule)}
+.figure .stage{background:#0e202f;background-image:linear-gradient(90deg,#a4e0f013 1px,transparent 1px),linear-gradient(#a4e0f013 1px,transparent 1px);background-size:22px 22px}
+canvas{display:block;width:100%;height:auto}.figure canvas{max-height:440px;object-fit:contain}
+#scene-status{padding:10px 16px 13px}.read-copy{margin:8px 0 13px}
+.group{margin:10px 0 12px}.group h3{padding:0 0 5px;color:var(--muted)}.learn-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px}
+.reader-nav,.actions{margin-top:11px}.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:700}
+.chip{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-size:.87rem;line-height:1.33}
+.chip[aria-pressed=true]{background:var(--pale);border-color:var(--teal);font-weight:700}
+.mini{width:45px;height:37px;flex:0 0 45px;background:#dfefe9;border-radius:4px;object-fit:contain;pointer-events:none}
+.exercise{display:grid;grid-template-columns:minmax(185px,230px) minmax(0,1fr);gap:12px;align-items:start}
+.pool .rowhead,.map-panel .rowhead{justify-content:space-between;gap:5px}.pool .helper,.map-panel .helper{margin:4px 0}
+#cards{display:grid;gap:5px;margin-top:9px;max-height:565px;overflow:auto;padding:3px}
+#cards .chip{padding:4px 6px;cursor:grab}.handle{touch-action:none;display:flex;align-items:center;justify-content:center;color:#54746b;font-size:1rem;flex:none;min-width:16px;align-self:stretch;cursor:grab}
+.map-scroll{overflow:auto;padding:4px 3px 7px;margin-top:6px}
+.flow{min-width:689px;display:grid;grid-template-columns:repeat(4,minmax(87px,1fr) 20px) minmax(96px,1fr) 20px minmax(98px,1fr);grid-template-rows:repeat(5,auto 20px) auto;align-items:center;text-align:center}
+.flow .arrow{font-size:1.1rem;color:var(--teal);font-weight:700}
+.slot{border:1.5px dashed #9eb8ae;border-radius:6px;background:#f4f8f4;min-height:50px;min-width:0;text-align:left;display:flex;align-items:center;gap:2px;padding:3px}
+.slot .target{width:100%;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;padding:3px;text-align:center;color:var(--muted);font-size:.81rem}
+.slot[data-kind=branch]{background:#f6f2e9;border-color:#b5aa8d}
+.slot.filled{border-style:solid;background:#edf6f1}.slot .chip{flex:1;background:none;min-height:42px;padding:1px;border:0;font-size:.82rem}
+.slot .mini{width:36px;height:32px;flex-basis:36px}.slot .handle{min-width:12px;font-size:.9rem}
+.slot[data-right=yes]{border-color:#298450;background:#edf9ef}.slot[data-right=no]{border-color:#b35548;background:var(--rose)}
+.slot .mark{font-weight:800;font-size:.85rem;flex:none}
+.slot[data-right=yes] .mark,.ok{color:#12653c}.slot[data-right=no] .mark{color:var(--red)}
+.slot.over,.pool.over{outline:3px solid #2d9079;outline-offset:-2px}
+#sorting[data-pick=true] .slot:not(.over){border-color:#257e6c}
+.feedback{padding:7px 11px;margin:9px 0 0;min-height:38px;background:var(--pale);border-left:3px solid #398d77;font-size:.91rem}.feedback.warn{border-color:#b77443;background:var(--warm)}
+#errors{margin-top:8px;font-size:.87rem}#errors li{margin:4px 0}
+#selection{font-size:.85rem}.drag-ghost{position:fixed;top:0;left:0;padding:6px 10px;z-index:5;pointer-events:none;background:var(--pale);border:1px solid #2d9079;border-radius:6px;box-shadow:0 3px 10px #153b3c33}
+.form-row{margin:9px 0}table{border-collapse:collapse;width:100%;margin:10px 0}caption{text-align:left;color:var(--muted);margin-bottom:4px}td,th{border-bottom:1px solid var(--rule);text-align:left;padding:7px 5px}.warn-text{color:var(--orange)}textarea{display:block;width:100%;min-height:63px;border:1px solid var(--rule);border-radius:6px;background:white;margin:5px 0 7px;padding:8px}#reflect{margin-top:10px}#record{white-space:pre-wrap;padding:8px;overflow-wrap:anywhere}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.figure{width:min(100%,510px);justify-self:center}.exercise{grid-template-columns:1fr}#cards{grid-template-columns:repeat(auto-fit,minmax(139px,1fr));max-height:186px}.map-scroll .flow{min-width:0} .flow{grid-template-columns:repeat(4,minmax(0,1fr) 13px) minmax(0,1fr) 13px minmax(0,1fr)}}
+@media(max-width:650px){.flow{grid-template-columns:minmax(108px,1fr) 24px minmax(0,2fr);grid-template-rows:repeat(9,auto 18px) auto}.flow .slot{grid-area:var(--mobile-area)!important}.flow .arrow{grid-area:var(--mobile-area)!important;visibility:var(--mobile-visible,visible)}.flow .branch-link{color:#8e652c}.pool{position:sticky;top:0;z-index:2;box-shadow:0 3px 7px #16393012}#cards{max-height:136px}.slot .mini{width:42px;flex-basis:42px}.pool .helper{margin:3px 0}.map-panel{padding:10px}.nav button{font-size:.9rem}}
+
+.mobile-arrow{display:none}
+#quiz-items fieldset{border:1px solid var(--rule);border-radius:6px;margin:9px 0;padding:6px 10px 8px;min-width:0}
+#quiz-items legend{font-weight:700;font-size:.94rem;padding:0 3px}
+.choice{display:flex;align-items:flex-start;gap:7px;padding:2px 0;font-size:.91rem}
+.choice input{margin-top:5px;accent-color:var(--teal)}
+.answer-note{font-size:.87rem;color:#136243;margin-top:4px}.answer-note.wrong{color:var(--red)}
+.divider{border:0;border-top:1px solid var(--rule);margin:16px 0}
+@media(max-width:650px){.mobile-arrow{display:inline}.desktop-arrow{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="helper">高速铁路桥隧施工与维护 · 任务 2.4</p><h1>钻孔灌注桩施工工序交互推演</h1></div><button id="reset">重新开始</button></header>
+<nav class="tabs" aria-label="推演模块">
+  <button id="tab-learn" aria-pressed="true">认识工序</button>
+  <button id="tab-sort" aria-pressed="false">排序拖拽</button>
+  <button id="tab-gate" aria-pressed="false">练习考核</button>
+</nav>
+<section id="sorting" aria-label="排序拖拽" hidden>
+  <div class="exercise">
+    <section class="pool" id="pool">
+      <div class="rowhead"><h2>待排序工序</h2><span id="placed-count" class="helper"></span></div>
+      <p class="helper">拖动卡片手柄，或点选卡片再点空位。</p>
+      <div id="cards" aria-label="工序卡"></div>
+      <p id="selection" role="status"></p>
+      <div class="actions"><button id="return" disabled>退回所选卡片</button></div>
+    </section>
+    <section class="map-panel">
+      <div class="rowhead"><h2>把卡片填进施工流程图</h2></div>
+      <p class="helper">按箭头辨认主线和汇合位置。把卡片拖到已填位置可调整。</p>
+      <div class="map-scroll"><div class="flow" id="flow" aria-label="钻孔灌注桩流程图"></div></div>
+      <div class="actions"><button class="primary" id="check">提交排序</button><button id="next" disabled>进入练习考核</button></div>
+      <p class="feedback" id="sort-feedback" role="status">15 个空位待填写。</p>
+      <ul id="errors" hidden></ul>
+    </section>
+  </div>
+</section>
+<div class="workspace" id="workspace">
+  <div class="panel">
+    <section id="learning" aria-label="认识工序">
+      <h2>认识工序</h2>
+      <p class="helper" id="learn-group"></p>
+      <p class="read-copy" id="learn-copy" aria-live="polite"></p>
+      <div id="learn-list"></div>
+      <div class="reader-nav"><button id="lesson-prev">上一工序</button><button id="lesson-next">下一工序</button><button id="start-sort" class="primary">开始排序</button></div>
+    </section>
+    <section id="gate" aria-label="练习考核" hidden>
+            <h2>练习考核</h2>
+      <div id="quiz-items"></div>
+      <div class="actions"><button class="primary" id="grade-quiz">提交选择题</button></div>
+      <p class="feedback" id="quiz-score" role="status">完成三道选择题后提交。</p>
+      <hr class="divider">
+      <h3>应用题 · 这份检测记录能否开灌？</h3>
+      <p class="helper">课件拓展 · 从参考图的「安装导管」进入「浇筑混凝土」前，复核二次清孔结果。</p>
+      <div class="form-row"><label for="case">检测情景</label><select id="case"><option value="sediment">A · 记录一</option><option value="slurry">B · 记录二</option><option value="pass">C · 记录三</option></select></div>
+      <table><caption id="record-caption">二次清孔后的检测记录 · 教学情景</caption><thead><tr><th scope="col">检查项</th><th scope="col">题设判定</th></tr></thead><tbody id="readings"></tbody></table>
+      <div class="actions"><button class="primary" id="continue-clean">继续清孔并复测</button><button id="pour">确认具备开灌条件</button></div>
+      <div id="gate-feedback" class="feedback" role="status">依据表中四项结果选择下一步。</div>
+      <div id="reflect" hidden>
+        <label for="reason">方案说明</label>
+        <textarea id="reason" placeholder="写下初次检测发现、你的处置和开灌依据。" maxlength="400"></textarea>
+        <button id="save" class="primary">生成推演记录</button>
+        <div id="record" role="status" hidden></div>
+      </div>
+    </section>
+  </div>
+  <figure class="figure">
+    <figcaption><h2 id="scene-title">桩孔纵剖面</h2></figcaption>
+    <div class="stage"><canvas id="diagram" width="480" height="450" role="img" aria-describedby="scene-status">桩孔剖面会随所选工序和灌注判定更新。</canvas></div>
+    <p id="scene-status" class="helper" aria-live="polite">等待布置工序。</p>
+  </figure>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lanes=[
+  {id:'main', title:'主施工流程', cards:[
+    ['survey','测量定位放线','survey'],
+    ['mix','制备泥浆','mix'],
+    ['casing','埋设护筒','casing'],
+    ['rig','钻机就位','rig'],
+    ['drill','钻进','drill'],
+    ['first','成孔清孔','first'],
+    ['holeCheck','终孔验收','holeCheck'],
+    ['lower','安放钢筋笼','cage'],
+    ['tube','安装导管','tube'],
+    ['pouring','浇筑混凝土','pour']
+  ]},
+  {id:'steel',title:'钢筋笼准备支线',cards:[
+    ['fabricate','钢筋笼制作','fabricate'],['inspect','验收','inspect'],
+    ['store','钢筋笼存放','store'],['transport','钢筋笼运输','transport']
+  ]},
+  {id:'mud',title:'泥浆护壁支线',cards:[
+    ['protect','泥浆循环护壁','protect']
+  ]}
+];
+const all=lanes.flatMap(lane=>lane.cards);
+const byId=new Map(all.map(card=>[card[0],card]));
+const bank=['holeCheck','mix','lower','store','fabricate','drill','transport','survey','tube','protect','first','rig','inspect','casing','pouring'];
+const cases={
+  sediment:{label:'记录一',bad:0},
+  slurry:{label:'记录二',bad:2},
+  pass:{label:'记录三',bad:-1}
+};
+const metrics=['孔底沉渣','泥浆相对密度','泥浆黏度','泥浆含砂率'];
+const ordered=all.map(([id])=>id);
+const mapNodes=[];
+const arrows=[];
+const addSlot=(id,desktop,mobile,kind='main')=>mapNodes.push({id,desktop,mobile,kind});
+const addArrow=(symbol,desktop,mobile,mobileSymbol=symbol,branch=false)=>arrows.push({symbol,desktop,mobile,mobileSymbol,branch});
+lanes[0].cards.forEach(([id],i)=>{
+  addSlot(id,i<5?[1,i*2+1]:[(i-4)*2+1,9],[i*2+1,3]);
+  if(i<9){
+    addArrow(i<4?'→':'↓',i<4?[1,i*2+2]:[(i-4)*2+2,9],[i*2+2,3],'↓');
+  }
+});
+lanes[1].cards.forEach(([id],i)=>{
+  addSlot(id,[7,i*2+1],[9+i*2,1],'branch');
+  addArrow('→',[7,i*2+2],i===3?[15,2]:[10+i*2,1],i===3?'→':'↓',true);
+});
+addSlot('protect',[1,11],[7,1],'branch');
+addArrow('←',[1,10],[8,2],'↘',true);
+let positions,selected,flowOK,scores,trial,dragging,lesson,visited,touch;
+const thumbnails=new Map();
+
+function elem(tag,label,classes){
+  const node=document.createElement(tag);
+  if(label!==undefined)node.textContent=label;
+  if(classes)node.className=classes;
+  return node;
+}
+function button(label,action,classes){
+  const b=elem('button',label,classes);
+  b.type='button';
+  b.addEventListener('click',action);
+  return b;
+}
+function feedback(id,message,warning=false){
+  $(id).textContent=message;
+  $(id).classList.toggle('warn',warning);
+}
+function thumbnail(id){
+  const img=new Image();
+  img.className='mini';
+  img.src=thumbnails.get(id);
+  img.alt='';
+  img.width=90;
+  img.height=74;
+  img.draggable=false;
+  return img;
+}
+function chip(id,action){
+  const b=button(undefined,action,'chip');
+  b.dataset.card=id;
+  b.append(thumbnail(id),elem('span',byId.get(id)[1]));
+  return b;
+}
+function readLesson(id){
+  lesson=id;
+  visited.add(id);
+  const index=ordered.indexOf(id);
+  const group=lanes.find(l=>l.cards.some(c=>c[0]===id));
+  const mode=byId.get(id)[2];
+  $('learn-group').textContent=group.title+' · 已看 '+visited.size+' / '+ordered.length;
+  const position=group.cards.findIndex(c=>c[0]===id);
+  const following=group.cards[position+1];
+  const junction={protect:'泥浆循环护壁接入钻进。',transport:'钢筋笼运输接入安放钢筋笼。',holeCheck:'安放钢筋笼前还要确认钢筋笼已运抵。'};
+  $('learn-copy').textContent=junction[id]||(following?'接下来 · '+following[1]:'本流程图到此结束。');
+  $('lesson-prev').disabled=index===0;
+  $('lesson-next').disabled=index===ordered.length-1;
+  $('learning').querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.card===id)));
+  showScene(mode);
+}
+function buildLearning(){
+  for(const group of lanes){
+    const section=elem('section',undefined,'group');
+    const list=elem('div',undefined,'learn-items');
+    section.append(elem('h3',group.title),list);
+    for(const [id] of group.cards)list.append(chip(id,()=>readLesson(id)));
+    $('learn-list').append(section);
+  }
+}
+function setPhase(value){
+  for(const scene of ['learn','sort','gate']){
+    $(scene==='learn'?'learning':scene==='sort'?'sorting':'gate').hidden=scene!==value;
+    $('tab-'+scene).setAttribute('aria-pressed',String(scene===value));
+  }
+  $('workspace').hidden=value==='sort';
+  $('learning').hidden=value!=='learn';
+  $('gate').hidden=value!=='gate';
+  if(value==='learn')readLesson(lesson);
+  if(value==='gate')renderTrial();
+}
+function invalidate(){
+  flowOK=false;
+  scores=null;
+  $('next').disabled=true;
+  $('errors').replaceChildren();
+  $('errors').hidden=true;
+}
+function lookup(id){
+  return Object.keys(positions).find(slot=>positions[slot]===id);
+}
+function place(id,destination){
+  if(!byId.has(id)||(destination!==null&&!byId.has(destination)))return;
+  const from=lookup(id);
+  if(destination===from)return;
+  if(from){
+    if(destination&&positions[destination])positions[from]=positions[destination];
+    else delete positions[from];
+  }
+  if(destination)positions[destination]=id;
+  selected=null;
+  invalidate();
+  renderSort();
+  feedback('sort-feedback',destination?'已放置「'+byId.get(id)[1]+'」。':'「'+byId.get(id)[1]+'」已退回待排序区。');
+  const selector=destination?'[data-slot="'+destination+'"] [data-card]':'#cards [data-card="'+id+'"]';
+  document.querySelector(selector)?.focus({preventScroll:true});
+}
+function select(id){
+  selected=selected===id?null:id;
+  highlight();
+}
+function highlight(){
+  $('sorting').dataset.pick=String(Boolean(selected));
+  $('selection').textContent=selected?'已选「'+byId.get(selected)[1]+'」，点一个空位或已填位置。':'';
+  $('sorting').querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.card===selected)));
+  $('return').disabled=!selected||!lookup(selected);
+}
+function acceptSlot(id){
+  if(selected&&selected!==positions[id])place(selected,id);
+  else if(positions[id])select(positions[id]);
+  else feedback('sort-feedback','先选一张工序卡，再点这个位置。');
+}
+function draggable(b,id){
+  b.draggable=true;
+  const handle=elem('span','⠿','handle');
+  handle.setAttribute('aria-hidden','true');
+  b.prepend(handle);
+  b.addEventListener('dragstart',event=>{
+    dragging=id;
+    event.dataTransfer.effectAllowed='move';
+    event.dataTransfer.setData('text/plain',id);
+  });
+  b.addEventListener('dragend',clearDrag);
+  handle.addEventListener('pointerdown',event=>startTouch(event,id));
+}
+function clearDrag(){
+  dragging=null;
+  document.querySelectorAll('.over').forEach(node=>node.classList.remove('over'));
+}
+function dropTarget(node,callback){
+  node.addEventListener('dragover',event=>{
+    if(!dragging)return;
+    event.preventDefault();
+    node.classList.add('over');
+  });
+  node.addEventListener('dragleave',event=>{
+    if(!node.contains(event.relatedTarget))node.classList.remove('over');
+  });
+  node.addEventListener('drop',event=>{
+    if(!dragging)return;
+    event.preventDefault();
+    const id=dragging;
+    clearDrag();
+    callback(id);
+  });
+}
+function startTouch(event,id){
+  if(event.pointerType==='mouse'||touch)return;
+  event.preventDefault();
+  const ghost=elem('div',byId.get(id)[1],'drag-ghost');
+  document.body.append(ghost);
+  touch={id,pointer:event.pointerId,x:event.clientX,y:event.clientY,target:null,ghost,moved:false,startX:event.clientX,startY:event.clientY};
+  event.target.setPointerCapture(event.pointerId);
+  touch.tick=requestAnimationFrame(trackTouch);
+}
+function trackTouch(){
+  if(!touch)return;
+  if(touch.moved){
+    const edge=65;
+    if(touch.y<edge)window.scrollBy(0,-11);
+    if(touch.y>innerHeight-edge)window.scrollBy(0,11);
+  }
+  touch.ghost.style.transform='translate('+Math.max(3,touch.x-55)+'px,'+Math.max(0,touch.y-40)+'px)';
+  const target=document.elementFromPoint(touch.x,touch.y)?.closest('[data-slot],#pool')||null;
+  if(touch.target!==target){
+    touch.target?.classList.remove('over');
+    target?.classList.add('over');
+    touch.target=target;
+  }
+  touch.tick=requestAnimationFrame(trackTouch);
+}
+function releaseTouch(event){
+  if(!touch||event.pointerId!==touch.pointer)return;
+  const {id,ghost,moved,tick}=touch;
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-slot],#pool');
+  ghost.remove();
+  cancelAnimationFrame(tick);
+  touch=null;
+  clearDrag();
+  if(event.type==='pointercancel')return;
+  if(!moved){select(id);return;}
+  if(target)place(id,target.dataset.slot??null);
+}
+function grid(node,desktop,mobile){
+  node.style.gridArea=desktop.join(' / ');
+  node.style.setProperty('--mobile-area',mobile.join(' / '));
+}
+function renderSort(){
+  const used=Object.values(positions);
+  $('placed-count').textContent='已填 '+used.length+' / '+ordered.length;
+  $('cards').replaceChildren();
+  for(const id of bank.filter(id=>!used.includes(id))){
+    const b=chip(id,()=>select(id));
+    draggable(b,id);
+    $('cards').append(b);
+  }
+  if(used.length===ordered.length)$('cards').append(elem('p','工序卡已全部放入流程图。','helper'));
+
+  const graph=$('flow');
+  graph.replaceChildren();
+  for(const node of mapNodes){
+    const slot=elem('div',undefined,'slot');
+    slot.dataset.kind=node.kind;
+    slot.dataset.slot=node.id;
+    const number=mapNodes.indexOf(node)+1;
+    grid(slot,node.desktop,node.mobile);
+    const id=positions[node.id];
+    if(id){
+      slot.classList.add('filled');
+      const b=chip(id,()=>acceptSlot(node.id));
+      b.setAttribute('aria-label','位置 '+number+'，'+byId.get(id)[1]);
+      draggable(b,id);
+      slot.append(b);
+      if(scores){
+        const right=id===node.id;
+        slot.dataset.right=right?'yes':'no';
+        const mark=elem('span',right?'✓':'×','mark');
+        mark.setAttribute('aria-label',right?'正确':'需调整');
+        slot.append(mark);
+      }
+    }else{
+      const label=String(number).padStart(2,'0');
+      const b=button(label+'　放入工序',()=>acceptSlot(node.id),'target');
+      b.setAttribute('aria-label','位置 '+number+'，放入工序');
+      slot.append(b);
+    }
+    dropTarget(slot,id=>place(id,node.id));
+    graph.append(slot);
+  }
+  for(const item of arrows){
+    const a=elem('span',undefined,'arrow'+(item.branch?' branch-link':''));
+    a.setAttribute('aria-hidden','true');
+    grid(a,item.desktop,item.mobile);
+    a.append(elem('span',item.symbol,'desktop-arrow'),elem('span',item.mobileSymbol,'mobile-arrow'));
+    graph.append(a);
+  }
+  highlight();
+}
+function checkFlow(){
+  const missing=ordered.length-Object.keys(positions).length;
+  if(missing){
+    feedback('sort-feedback','还有 '+missing+' 个空位，请填完再提交。',true);
+    return;
+  }
+  const wrong=mapNodes.filter(n=>positions[n.id]!==n.id);
+  scores={good:ordered.length-wrong.length,total:ordered.length};
+  flowOK=wrong.length===0;
+  $('next').disabled=!flowOK;
+  renderSort();
+  feedback('sort-feedback','正确 '+scores.good+' / '+scores.total+'。'+(flowOK?'可以进入灌注前复核。':'可以调整标有 × 的卡片，再次提交。'),!flowOK);
+  $('errors').replaceChildren(...wrong.map(n=>{
+    const text='位置 '+(mapNodes.indexOf(n)+1)+' · '+sceneCopy[byId.get(n.id)[2]][1];
+    return elem('li',text);
+  }));
+  $('errors').hidden=flowOK;
+}
+
+function makeThumbnail(id){
+  const canvas=document.createElement('canvas');
+  canvas.width=144;canvas.height=116;
+  const c=canvas.getContext('2d');
+  c.scale(1.5,1.5);
+  const ink='#294f52', teal='#2f8376', mint='#91c6a8', soil='#debd88', earth='#b79b71', sky='#e6f2ed', blue='#78b9c8', orange='#ac673b', white='#fbfcf0';
+  const R=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  function path(points,color,w=2,fill){
+    c.beginPath();c.moveTo(...points[0]);for(const point of points.slice(1))c.lineTo(...point);
+    if(fill){c.closePath();c.fillStyle=fill;c.fill();}
+    c.strokeStyle=color;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.stroke();
+  }
+  function circle(x,y,r,fill,stroke=ink){
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();c.lineWidth=1.4;c.strokeStyle=stroke;c.stroke();
+  }
+  function arrow(x,y,X,Y,color=teal){
+    path([[x,y],[X,Y]],color,2);
+    const a=Math.atan2(Y-y,X-x);
+    path([[X-5*Math.cos(a-.6),Y-5*Math.sin(a-.6)],[X,Y],[X-5*Math.cos(a+.6),Y-5*Math.sin(a+.6)]],color,2);
+  }
+  function ground(y=39){
+    R(6,y,84,69-y,soil);
+    for(let k=9;k<87;k+=9)for(let j=y+7;j<68;j+=10)path([[k,j],[k+3,j-2]],earth,.7);
+    path([[6,y],[90,y]],ink,1.4);
+  }
+  function bore(depth=63){
+    R(31,33,35,depth-33,sky);
+    R(32,42,33,depth-42,blue);
+    path([[31,34],[31,depth],[66,depth],[66,34]],ink,1.6);
+    R(28,31,4,17,teal);R(65,31,4,17,teal);
+  }
+  function cage(x,y,w,h){
+    for(const off of [0,.25,.5,.75,1])path([[x,y+h*off],[x+w,y+h*off]],orange,1.25);
+    for(const off of [0,.33,.66,1])path([[x+w*off,y],[x+w*off,y+h]],ink,1.25);
+  }
+  function rig(){
+    R(12,33,58,7,teal);
+    path([[19,34],[36,11],[55,11],[65,34]],ink,2.4);
+    path([[27,25],[60,25],[43,13],[43,33]],ink,1.05);
+    R(11,39,63,4,ink);
+  }
+  function clipboard(x,y){
+    path([[x,y],[x+25,y],[x+25,y+31],[x,y+31]],ink,1.6,white);
+    R(x+7,y-2,12,5,mint);
+    for(let j=8;j<27;j+=7)path([[x+5,y+j],[x+12,y+j]],ink,1.15);
+    path([[x+14,y+19],[x+17,y+23],[x+22,y+15]],teal,2);
+  }
+  R(0,0,96,78,sky);
+  switch(id){
+    case 'survey':
+      ground(56);
+      path([[19,58],[33,28],[40,58],[29,41],[23,57]],ink,2.4);
+      path([[28,24],[38,22],[39,28],[30,30]],ink,1.5,mint);
+      path([[40,27],[74,47]],teal,1.5);
+      circle(74,47,5,white,orange);path([[74,43],[74,57]],orange,1);
+      path([[66,56],[80,56]],orange,1.5);
+      break;
+    case 'mix':
+      ground(57);
+      path([[19,37],[73,37],[68,61],[25,61]],ink,2,soil);
+      R(25,44,43,10,blue);
+      path([[47,20],[47,55],[40,55],[55,55]],ink,2);
+      R(39,15,16,8,mint);
+      arrow(63,25,71,40);
+      break;
+    case 'casing':
+      ground(38);R(34,26,28,33,white);
+      R(34,26,5,33,teal);R(57,26,5,33,teal);
+      c.beginPath();c.ellipse(48,26,14,5,0,0,Math.PI*2);c.fillStyle=white;c.fill();c.strokeStyle=ink;c.stroke();
+      arrow(48,10,48,20);
+      break;
+    case 'rig':
+      ground(43);rig();path([[45,13],[45,48]],teal,1.4);
+      circle(45,50,5,white,orange);path([[45,46],[45,56]],orange,1);
+      break;
+    case 'drill':
+      ground(43);rig();bore();
+      path([[46,15],[46,57],[41,60],[50,60],[46,62]],ink,2.4);
+      arrow(58,32,58,55);
+      break;
+    case 'protect':
+      ground();bore();R(70,25,18,14,teal);R(73,28,12,8,blue);
+      path([[70,29],[54,29],[54,53]],ink,1.7);
+      arrow(53,52,41,52);arrow(39,49,39,36);arrow(40,29,66,29);
+      break;
+    case 'first':
+      ground();bore();R(32,56,32,6,orange);
+      path([[49,58],[49,22],[77,22],[77,39]],ink,2.8);
+      arrow(49,53,49,34);R(71,34,15,11,teal);
+      break;
+    case 'holeCheck':
+      ground();bore();path([[38,24],[38,61]],ink,1.8);
+      circle(38,61,3,soil,orange);clipboard(62,16);
+      break;
+    case 'fabricate':
+      ground(59);cage(15,32,62,22);
+      path([[21,60],[24,52],[28,60],[67,60],[70,53],[74,60]],ink,1.5);
+      path([[47,13],[47,26],[40,26],[40,22]],teal,2);
+      break;
+    case 'inspect':
+      ground(62);cage(10,36,48,23);clipboard(61,20);
+      break;
+    case 'store':
+      ground(59);cage(14,28,64,12);cage(14,44,64,12);
+      R(22,41,6,3,ink);R(66,41,6,3,ink);R(20,56,7,4,ink);R(69,56,7,4,ink);
+      break;
+    case 'transport':
+      ground(58);cage(12,30,51,14);R(8,45,62,7,ink);
+      path([[66,51],[66,36],[78,36],[87,43],[87,51]],ink,1.5,teal);
+      R(74,38,7,7,white);circle(23,55,5,ink);circle(74,55,5,ink);arrow(56,22,82,22);
+      break;
+    case 'lower':
+      ground();bore();cage(40,20,17,38);path([[49,9],[49,18],[40,22],[57,22],[49,18]],ink,1.5);
+      arrow(74,29,74,52);
+      break;
+    case 'tube':
+      ground();bore();cage(34,35,29,25);
+      R(46,17,7,38,white);path([[46,17],[46,55]],ink,1.65);path([[53,17],[53,55]],ink,1.65);
+      arrow(75,24,75,51);
+      break;
+    case 'pouring':
+      ground();bore();R(32,52,33,10,mint);
+      path([[38,18],[60,18],[52,29],[52,56],[46,56],[46,29]],ink,1.7,white);
+      arrow(49,34,49,55);arrow(43,54,36,48);arrow(56,54,63,48);
+      break;
+  }
+  return canvas.toDataURL('image/png');
+}
+
+function resetTrial(){
+  trial={issue:cases[$('case').value].bad,retested:false,consequence:false,done:false,first:null};
+  $('reason').value='';
+  $('record').hidden=true;
+  $('record').textContent='';
+}
+function decide(action){
+  if(trial.done)return;
+  const canPour=trial.issue<0||trial.retested;
+  const right=(action==='pour')===canPour;
+  if(trial.first===null)trial.first=right;
+  if(action==='clean'&&!canPour) {
+    trial.retested=true;
+    trial.consequence=false;
+    renderTrial('本题复测后四项达标。请依据新记录判断下一步。');
+  } else if(action==='pour'&&canPour){
+    trial.done=true;
+    trial.consequence=false;
+    renderTrial('四项均符合题设要求，进入水下灌注。写出你的判定依据。');
+  } else if(action==='pour'){
+    trial.consequence=true;
+    const detail=trial.issue===0?'孔底残留沉渣会影响桩端质量。':'泥浆指标未达标，灌注质量存在风险。';
+    renderTrial(detail+' 本次开灌指令被拦截，请重新选择。',true);
+  } else {
+    renderTrial('四项已符合题设要求。这一情景应确认条件并转入开灌。',true);
+  }
+}
+function renderTrial(message='依据表中四项结果选择下一步。',warning=false){
+  const failed=trial.retested?-1:trial.issue;
+  $('record-caption').textContent=(trial.retested?'继续清孔后的复测记录':'二次清孔后的检测记录')+' · 教学情景';
+  $('readings').replaceChildren(...metrics.map((name,i)=>{
+    const tr=elem('tr');
+    const th=elem('th',name);
+    th.scope='row';
+    tr.append(th,elem('td',failed===i?'不符合':'符合',failed===i?'warn-text':'ok'));
+    return tr;
+  }));
+  $('continue-clean').disabled=trial.done;
+  $('pour').disabled=trial.done;
+  $('reflect').hidden=!trial.done;
+  feedback('gate-feedback',trial.done&&message.startsWith('依据表中')?'本轮已完成，方案说明可继续编辑。':message,warning);
+  showScene(trial.done?'pour':trial.consequence?(failed===0?'sediment':'dirty'):'second',failed);
+}
+function makeRecord(){
+  const reason=$('reason').value.trim();
+  const record=$('record');
+  record.hidden=false;
+  if(!reason){
+    record.textContent='请填写方案说明后再生成记录。';
+    $('reason').focus();
+    return;
+  }
+  record.textContent='钻孔灌注桩推演记录\n排序 '+(scores?scores.good+' / '+scores.total:'本次未提交')+
+    '\n选择题 '+(quizScore===null?'本次未提交':quizScore+' / '+questions.length)+
+    '\n检测情景 '+cases[$('case').value].label+
+    '\n首次工序判断 '+(trial.first?'正确':'需要订正')+
+    '\n结果 已满足题设开灌条件'+(trial.retested?'，完成继续清孔后的复测。':'。')+
+    '\n方案说明 '+reason;
+}
+const sceneCopy={
+  survey:['测量定位放线','桩位中心是埋设护筒和钻机就位的共同基准。'],
+  mix:['制备泥浆','制备供钻进与循环护壁使用的泥浆。'],
+  casing:['埋设护筒','护筒位于孔口，护筒中心与测设桩位对照。'],
+  rig:['钻机就位','复核钻具中心与桩位中心。'],
+  drill:['钻进','泥浆循环护壁配合钻进，孔底会产生钻渣。'],
+  protect:['泥浆循环护壁','这项支线工序配合钻进。图中标出了孔内泥浆和泥浆循环设备。'],
+  first:['成孔清孔','钻进成孔后清理孔内钻渣，控制孔底沉渣。'],
+  holeCheck:['终孔验收','验收成孔质量。通过后，才能进入钢筋笼安放环节。'],
+  cage:['安放钢筋笼','终孔验收通过，钢筋笼运抵后安放，留出导管通道。'],
+  tube:['安装导管','钢筋笼安放后安装导管。课件拓展练习使用导管进行二次清孔。'],
+  second:['第二次清孔与复检','复核孔底沉渣与泥浆性能。'],
+  sediment:['开灌指令被拦截','橙色标出孔底仍有超出题设要求的沉渣。'],
+  dirty:['开灌指令被拦截','橙色框标出泥浆区，检测记录中的黏度仍不符合题设。'],
+  pour:['浇筑混凝土','剖面显示首批灌注后，混凝土从孔底向上置换泥浆，导管底口处于混凝土中。'],
+  fabricate:['钢筋笼制作','钢筋笼在加工区制作，可与现场成孔并行安排。'],
+  inspect:['钢筋笼验收','这里的「验收」指钢筋笼验收，对应图中的钢筋笼支线。'],
+  store:['钢筋笼存放','通过验收的钢筋笼进入存放环节，等候运输。'],
+  transport:['钢筋笼运输','将已准备好的钢筋笼运至桩位，接入「安放钢筋笼」。']
+};
+
+function showScene(mode,failed=-1){
+  const [title,caption]=sceneCopy[mode];
+  $('scene-title').textContent=title;
+  $('scene-status').textContent=caption;
+  const canvas=$('diagram');
+  canvas.setAttribute('aria-label',title+'的课堂示意');
+  const c=canvas.getContext('2d');
+  c.clearRect(0,0,480,450);
+  const color={soil:'#695746', soilLine:'#ad9676',ground:'#a4ada2',hole:'#142b3d',
+    water:failed>0?'#57717a':'#367087', steel:'#ffcb8a', text:'#d7e8ed',
+    dark:'#294354', accent:'#99e4d3', light:'#b9d3dc',concrete:'#9ab1a8',warn:'#ffd095'};
+  function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h);}
+  function line(points,stroke,width=2,dash=[]){
+    c.strokeStyle=stroke;
+    c.lineWidth=width;
+    c.setLineDash(dash);
+    c.beginPath();
+    c.moveTo(...points[0]);
+    for(const p of points.slice(1))c.lineTo(...p);
+    c.stroke();
+    c.setLineDash([]);
+  }
+  function label(text,x,y,fill=color.text,size=16) {
+    c.fillStyle=fill;
+    c.font=size+'px "Microsoft YaHei", sans-serif';
+    c.fillText(text,x,y);
+  }
+  function call(text,x,y,fill=color.text){
+    line([[x,y],[326,y]],fill,1);
+    label(text,334,y+5,fill,15);
+  }
+  function arrow(x,y,X,Y,fill=color.accent){
+    line([[x,y],[X,Y]],fill,2);
+    const angle=Math.atan2(Y-y,X-x);
+    line([[X-9*Math.cos(angle-.55),Y-9*Math.sin(angle-.55)],[X,Y],[X-9*Math.cos(angle+.55),Y-9*Math.sin(angle+.55)]],fill);
+  }
+  const steelStage=['fabricate','inspect','store','transport'].includes(mode);
+  const solid=steelStage||['survey','casing','rig','mix'].includes(mode);
+  const hasCasing=!steelStage&&!['survey','mix'].includes(mode);
+  const hasCage=['cage','tube','second','dirty','sediment','pour'].includes(mode);
+  const hasTube=['tube','second','dirty','sediment','pour'].includes(mode);
+  const bottom=379;
+
+  rect(32,111,292,288,color.soil);
+  for(let x=38;x<317;x+=22){
+    for(let y=128;y<398;y+=17)line([[x,y],[x+8,y-8]],color.soilLine,1);
+  }
+  line([[25,111],[331,111]],color.ground,2);
+  label('地面',34,101,color.light,14);
+  if(!solid){
+    rect(135,111,119,269,color.hole);
+    rect(137,138,115,241,color.water);
+    line([[135,111],[135,bottom],[254,bottom],[254,111]],color.ground,3);
+    call('孔内泥浆',252,182);
+  }
+  if(hasCasing){
+    rect(128,94,8,70,color.light);
+    rect(254,94,8,70,color.light);
+    call('钢护筒',262,119);
+  }
+  if(['survey','casing','rig'].includes(mode)){
+    line([[195,61],[195,103]],color.accent,1.5,[5,5]);
+    line([[178,103],[211,103]],color.accent,2);
+    if(mode==='survey')label('桩位中心',207,75,color.accent);
+  }
+  if(mode==='rig'||mode==='drill'){
+    line([[144,108],[163,42],[230,42],[248,108]],color.light,4);
+    line([[195,43],[195,mode==='drill'?291:96]],color.accent,4);
+    if(mode==='drill')line([[176,300],[195,288],[215,300]],color.accent,5);
+    label('钻具中心',259,57,color.accent);
+  }
+
+  const sedimentHeight=failed===0||['drill','protect'].includes(mode)?29:mode==='first'||hasCage?10:0;
+  if(sedimentHeight){
+    rect(137,bottom-sedimentHeight,115,sedimentHeight,'#aa7c4c');
+    for(let x=142;x<247;x+=11)line([[x,bottom-4],[x+4,bottom-8]],color.warn,1);
+    if(mode!=='pour')call('孔底沉渣',253,bottom-8,failed===0?color.warn:color.text);
+  }
+  if(mode==='holeCheck'){
+    line([[153,144],[153,373]],color.accent,1.4,[6,4]);
+    line([[151,373],[173,373]],color.accent,2);
+    arrow(179,144,179,373);
+    call('孔深复核',181,268,color.accent);
+  }
+  if(hasCage){
+    const start=mode==='cage'?80:128;
+    line([[151,355],[151,start],[238,start],[238,355]],color.steel,2);
+    for(let y=start+10;y<351;y+=22)line([[151,y],[238,y]],color.steel,1.2);
+    call('钢筋笼',240,229,color.steel);
+  }
+  if(hasTube){
+    rect(185,68,19,252,color.dark);
+    line([[185,68],[185,319]],color.light,2);
+    line([[204,68],[204,319]],color.light,2);
+    call('导管',206,285,color.light);
+  }
+  if(mode==='dirty'){
+    line([[139,140],[249,140],[249,369],[139,369],[139,140]],color.warn,3,[6,5]);
+  }
+  if(mode==='sediment'){
+    line([[141,348],[247,348],[247,378],[141,378],[141,348]],color.warn,3,[6,5]);
+  }
+  if(mode==='pour'){
+    rect(137,302,115,77,color.concrete);
+    line([[185,292],[185,321]],color.dark,2);
+    line([[204,292],[204,321]],color.dark,2);
+    arrow(195,277,195,337,color.dark);
+    arrow(193,337,155,328,color.dark);
+    arrow(197,337,232,328,color.dark);
+    call('混凝土面',252,302,color.accent);
+    line([[205,321],[215,337],[326,337]],color.text,1);
+    label('导管底口',334,342,color.text,15);
+  }
+  if(steelStage){
+    for(let x=163;x<=227;x+=16)line([[x,30],[x,104]],color.steel,2);
+    for(let y=36;y<=99;y+=12)line([[158,y],[231,y]],color.steel,1.7);
+    call('钢筋笼',230,75,color.steel);
+    if(mode==='inspect')line([[218,56],[226,65],[240,47]],color.accent,3);
+    if(mode==='store')rect(151,105,91,5,color.light);
+    if(mode==='transport')arrow(92,71,149,71);
+  }
+  if(mode==='mix'||mode==='protect'){
+    rect(287,74,58,34,color.water);
+    rect(287,73,58,4,color.light);
+    label(mode==='mix'?'制浆池':'循环设备',352,90,color.accent,15);
+    if(mode==='protect')line([[287,89],[266,89],[266,147],[252,147]],color.accent,2);
+  }
+  label('示意剖面',34,427,color.light,14);
+}
+
+const questions=[
+  ['按照本课流程图，成孔清孔完成后接哪一步？',['安放钢筋笼','终孔验收','安装导管'],1,'成孔清孔后先做终孔验收，再进入钢筋笼安放。'],
+  ['钢筋笼已经运到桩位，但终孔还未验收。此时应做什么？',['先安放钢筋笼','先安装导管','完成终孔验收后再安放钢筋笼'],2,'到场钢筋笼和终孔验收是通向安放钢筋笼的两条路径。'],
+  ['在课件拓展工序中，二次清孔安排在什么位置？',['安装导管之后、灌注前复检之前','终孔验收之前','首批混凝土灌注之后'],0,'二次清孔利用已安装的导管，清孔完成后再复测孔底沉渣和泥浆指标。']
+];
+let quizScore;
+function buildQuiz(){
+  const list=$('quiz-items');
+  for(const [i,[prompt,options]] of questions.entries()){
+    const group=elem('fieldset');
+    group.append(elem('legend',(i+1)+'. '+prompt));
+    for(const [j,option] of options.entries()){
+      const label=elem('label',undefined,'choice');
+      const input=elem('input');
+      input.type='radio';input.name='question-'+i;input.value=j;
+      input.addEventListener('change',()=>{
+        if(quizScore===null)return;
+        quizScore=null;
+        list.querySelectorAll('.answer-note').forEach(n=>{n.hidden=true;});
+        feedback('quiz-score','答案已调整，可以重新提交。');
+      });
+      label.append(input,elem('span',option));
+      group.append(label);
+    }
+    const note=elem('p',undefined,'answer-note');
+    note.hidden=true;
+    group.append(note);
+    list.append(group);
+  }
+}
+function gradeQuiz(){
+  const answers=questions.map((q,i)=>document.querySelector('input[name="question-'+i+'"]:checked'));
+  if(answers.some(x=>!x)){
+    feedback('quiz-score','请答完三道题再提交。',true);
+    return;
+  }
+  quizScore=0;
+  questions.forEach((q,i)=>{
+    const right=Number(answers[i].value)===q[2];
+    if(right)quizScore++;
+    const note=$('quiz-items').children[i].querySelector('.answer-note');
+    note.hidden=false;
+    note.classList.toggle('wrong',!right);
+    note.textContent=(right?'答对了。':'请再想一想。')+q[3];
+  });
+  feedback('quiz-score','选择题 '+quizScore+' / '+questions.length+'。',quizScore!==questions.length);
+}
+function reset(){
+  positions={};selected=null;dragging=null;lesson='survey';visited=new Set();
+  $('case').value='sediment';
+  resetTrial();
+  quizScore=null;
+  $('quiz-items').querySelectorAll('input').forEach(radio=>{radio.checked=false;});
+  $('quiz-items').querySelectorAll('.answer-note').forEach(note=>{note.hidden=true;});
+  feedback('quiz-score','完成三道选择题后提交。');
+  invalidate();
+  renderSort();
+  setPhase('learn');
+  feedback('sort-feedback','15 个空位待填写。');
+}
+for(const id of ordered)thumbnails.set(id,makeThumbnail(id));
+buildLearning();
+buildQuiz();
+dropTarget($('pool'),id=>place(id,null));
+document.addEventListener('pointermove',event=>{
+  if(!touch||event.pointerId!==touch.pointer)return;
+  touch.x=event.clientX;touch.y=event.clientY;
+  if(Math.hypot(touch.x-touch.startX,touch.y-touch.startY)>7)touch.moved=true;
+});
+document.addEventListener('pointerup',releaseTouch);
+document.addEventListener('pointercancel',releaseTouch);
+for(const phase of ['learn','sort','gate'])$('tab-'+phase).addEventListener('click',()=>setPhase(phase));
+$('reset').addEventListener('click',reset);
+$('return').addEventListener('click',()=>{if(selected)place(selected,null);});
+$('check').addEventListener('click',checkFlow);
+$('start-sort').addEventListener('click',()=>setPhase('sort'));
+$('next').addEventListener('click',()=>setPhase('gate'));
+$('lesson-prev').addEventListener('click',()=>readLesson(ordered[ordered.indexOf(lesson)-1]));
+$('lesson-next').addEventListener('click',()=>readLesson(ordered[ordered.indexOf(lesson)+1]));
+$('grade-quiz').addEventListener('click',gradeQuiz);
+$('case').addEventListener('change',()=>{resetTrial();renderTrial();});
+$('continue-clean').addEventListener('click',()=>decide('clean'));
+$('pour').addEventListener('click',()=>decide('pour'));
+$('save').addEventListener('click',makeRecord);
+reset();
+</script>
+</body>
+</html>

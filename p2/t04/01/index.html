@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>钻孔灌注桩：从二次清孔到开灌</title>
+<style>
+:root{color-scheme:light;--bg:#edf1ef;--paper:#fffefa;--ink:#173735;--muted:#4d6660;--line:#cedbd3;--teal:#14665b;--pale:#e9f5ee;--warn:#8d3e15;--amber:#fff1e1;font:16px/1.55 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink)}
+button,select,textarea{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);border-radius:6px;background:var(--paper);min-height:39px;padding:6px 11px}
+button{cursor:pointer}button:hover:enabled{border-color:var(--teal)}button:disabled,select:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a75415;outline-offset:2px}
+main{max-width:1260px;margin:auto;padding:clamp(14px,3vw,38px)}
+.top{display:flex;align-items:start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.kicker,.hint{color:var(--muted);font-size:.91rem}.kicker{margin:0 0 4px}
+h1,h2{margin:0;line-height:1.3}h1{font-size:clamp(24px,4vw,38px)}h2{font-size:21px}
+p{margin:6px 0 11px}.nav,.buttons,.bank,.placed{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.nav{margin-bottom:13px}.nav button[aria-pressed=true]{background:var(--pale);border-color:var(--teal);color:var(--teal);font-weight:700}
+.columns{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(275px,1fr);gap:14px;align-items:start}
+.pane,figure{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-width:0;margin:0}
+.pane{padding:clamp(13px,2vw,23px)}
+figcaption{padding:13px 16px;border-bottom:1px solid var(--line);font-weight:700}
+canvas{display:block;width:100%;height:auto;background:#fbfcf7}
+#scene-info{padding:6px 16px 13px;margin:0;color:var(--muted);font-size:.92rem;min-height:48px}
+.bank{background:#f1f5ef;padding:9px;margin:9px 0 13px;border-radius:6px;min-height:57px}
+.bank button{font-weight:700;cursor:grab}
+.bank button[aria-pressed=true]{background:var(--pale);border-color:var(--teal);color:var(--teal)}
+.timeline{border-left:2px solid var(--line);padding-left:12px;margin-bottom:12px}
+.fixed{background:#eef3ef;padding:6px 10px;border-radius:5px;font-weight:650}
+.slot{padding:5px 0;min-height:44px}
+.slot button.target{border-style:dashed;font-size:.88rem}
+.token{display:inline-flex;align-items:center;gap:5px;border:1px solid #8fbbae;background:var(--pale);padding:3px 7px;margin:2px 0;border-radius:6px;cursor:grab}
+.token button{min-height:32px;font-size:.8rem;padding:2px 6px}
+.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:700}
+.status{margin:10px 0 0;border-left:3px solid #438c79;padding:7px 10px;background:var(--pale);min-height:40px}
+.status[data-tone=warning]{border-color:#b66b39;background:var(--amber);color:var(--warn)}
+label{font-weight:650}
+table{width:100%;border-collapse:collapse;margin:9px 0 13px;font-size:.94rem}
+caption{text-align:left;font-weight:650}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+thead th{color:var(--muted);font-weight:650}
+.flag{background:var(--amber);color:var(--warn);font-weight:700}
+.form{margin-top:11px}
+textarea{display:block;width:100%;min-height:60px;padding:8px;border:1px solid var(--line);border-radius:6px;background:white;margin:5px 0 7px}
+#report{margin-top:8px;padding:8px;background:#eef3ef;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.columns{grid-template-columns:1fr}.pane{padding:13px}figure{width:min(100%,510px);justify-self:center}canvas{max-height:385px;object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><p class="kicker">高速铁路桥隧施工与维护 · 任务 2.4</p><h1>钻孔灌注桩：从二次清孔到开灌</h1></div>
+    <button type="button" id="reset">重新开始</button>
+  </header>
+  <nav class="nav" aria-label="推演环节">
+    <button id="choose-sort" aria-pressed="true">排工序</button>
+    <button id="choose-check" aria-pressed="false" disabled>读记录，判开灌</button>
+  </nav>
+  <div class="columns">
+    <div class="pane">
+      <section id="sort" aria-labelledby="sort-title">
+        <h2 id="sort-title">把两张工序卡放到正确位置</h2>
+        <p class="hint">起点为钢筋笼已安放。拖拽卡片，或先点选卡片，再点「放在这里」。</p>
+        <div id="bank" class="bank" aria-label="待放置工序"></div>
+        <div id="timeline" class="timeline" aria-label="工序时间轴"></div>
+        <div class="buttons"><button id="validate" class="primary">检查工序</button><button id="go-check" disabled>查看检测记录</button></div>
+        <p id="sort-feedback" class="status" role="status">将两张卡放进时间轴，再提交检查。</p>
+      </section>
+      <section id="check" aria-labelledby="check-title" hidden>
+        <h2 id="check-title">现在可以安排首批灌注吗？</h2>
+        <p class="hint">数值为课堂题设。其他开灌准备已核验，本题只检查下表结果。</p>
+        <div class="buttons"><label for="case">情景</label><select id="case">
+          <option value="A">A · 检测单</option><option value="B">B · 检测单</option><option value="C">C · 检测单</option>
+        </select></div>
+        <table><caption id="table-caption"></caption><thead><tr><th scope="col">检查项</th><th scope="col">实测结果</th><th scope="col">题设要求</th></tr></thead><tbody id="readings"></tbody></table>
+        <div class="buttons"><button id="clean">继续清孔并复检</button><button class="primary" id="pour">确认具备开灌条件</button></div>
+        <p id="decision-feedback" class="status" role="status">逐项比较检测结果与题设要求，再决定下一步。</p>
+        <div class="form" id="reflect" hidden>
+          <label for="reason">写一句判定依据</label>
+          <textarea id="reason" maxlength="300" placeholder="说明哪项结果影响了你的决定，以及何时可以开灌。"></textarea>
+          <button type="button" id="make-report">生成推演记录</button>
+          <div id="report" role="status" hidden></div>
+        </div>
+      </section>
+    </div>
+    <figure>
+      <figcaption id="scene-title">导管安装前</figcaption>
+      <canvas id="section" width="560" height="421" role="img" aria-describedby="scene-info">桩孔纵剖面，随操作更新。</canvas>
+      <p id="scene-info" aria-live="polite"></p>
+    </figure>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cards={clean:'二次清孔',review:'灌注前复检'};
+const gaps=['安装导管前','安装导管与安放隔水栓之间','安放隔水栓后'];
+const fixed=['安装导管','安放隔水栓','首批混凝土灌注'];
+const limits=['≤ 50 mm','1.03–1.10','＜ 2.0%','符合'];
+const metrics=['孔底沉渣','泥浆相对密度','泥浆含砂率','泥浆黏度'];
+const initial={A:[72,1.06,1.4,'符合'],B:[38,1.14,1.5,'符合'],C:[42,1.07,1.5,'符合']};
+const followup={A:[40,1.06,1.3,'符合'],B:[36,1.07,1.4,'符合']};
+let orders,selected,dragging,ready,trial,sortScene;
+
+function el(tag,text,cls){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  return node;
+}
+function btn(text,handler,cls){
+  const b=el('button',text,cls);
+  b.type='button';
+  b.addEventListener('click',handler);
+  return b;
+}
+function feedback(id,text,warning=false){
+  $(id).textContent=text;
+  $(id).dataset.tone=warning?'warning':'';
+}
+function allowDrop(node,callback){
+  node.addEventListener('dragover',event=>{
+    if(dragging)event.preventDefault();
+  });
+  node.addEventListener('drop',event=>{
+    if(!dragging)return;
+    event.preventDefault();
+    event.stopPropagation();
+    callback(dragging);
+    dragging=null;
+  });
+}
+function draggable(node,id){
+  node.draggable=true;
+  node.addEventListener('dragstart',event=>{
+    dragging=id;
+    event.dataTransfer.setData('text/plain',id);
+    event.dataTransfer.effectAllowed='move';
+  });
+  node.addEventListener('dragend',()=>{dragging=null;});
+}
+function place(id,index,before=null){
+  if(id===before)return;
+  orders=orders.map(list=>list.filter(item=>item!==id));
+  if(index!==null){
+    const lane=orders[index];
+    const target=lane.indexOf(before);
+    lane.splice(target<0?lane.length:target,0,id);
+  }
+  selected=null;
+  setReady(false);
+  sortScene=index===0?'start':'installed';
+  draw(sortScene);
+  renderSort();
+  feedback('sort-feedback','工序位置已调整，可以提交检查。');
+  if(index===null)document.querySelector('#bank [data-card="'+id+'"]')?.focus();
+  else document.querySelector('.slot [data-card="'+id+'"] button')?.focus();
+}
+function setReady(value){
+  ready=value;
+  $('go-check').disabled=!value;
+  $('choose-check').disabled=!value;
+}
+function selectCard(id){
+  selected=selected===id?null:id;
+  document.querySelectorAll('#bank button').forEach(b=>b.setAttribute('aria-pressed',String(selected===b.dataset.card)));
+  document.querySelectorAll('.target').forEach(b=>b.disabled=!selected);
+}
+function renderSort(){
+  const available=['review','clean'].filter(id=>!orders.flat().includes(id));
+  $('bank').replaceChildren(...available.map(id=>{
+    const b=btn(cards[id],()=>selectCard(id));
+    b.dataset.card=id;
+    b.setAttribute('aria-pressed',String(selected===id));
+    draggable(b,id);
+    return b;
+  }));
+  if(!available.length)$('bank').append(el('span','两张卡均已放置。','hint'));
+  $('timeline').replaceChildren();
+  gaps.forEach((label,i)=>{
+    const area=el('div',undefined,'slot');
+    area.dataset.slot=i;
+    area.setAttribute('aria-label',label);
+    const placed=el('div',undefined,'placed');
+    orders[i].forEach((id,j)=>{
+      const token=el('span',cards[id],'token');
+      token.dataset.card=id;
+      draggable(token,id);
+      allowDrop(token,incoming=>place(incoming,i,id));
+      if(j>0)token.append(btn('上移',()=>{
+        const before=orders[i][j-1];
+        place(id,i,before);
+      }));
+      const remove=btn('退回',()=>place(id,null));
+      remove.setAttribute('aria-label','退回'+cards[id]);
+      token.append(remove);
+      placed.append(token);
+    });
+    const target=btn('放在这里',()=>{if(selected)place(selected,i);},'target');
+    target.setAttribute('aria-label',label+'放置工序');
+    target.disabled=!selected;
+    placed.append(target);
+    area.append(placed);
+    allowDrop(area,id=>place(id,i));
+    $('timeline').append(area,el('div',fixed[i],'fixed'));
+  });
+}
+function verifyOrder(){
+  if(orders.flat().length<2){
+    feedback('sort-feedback','还有工序卡未放进时间轴。',true);
+    return;
+  }
+  if(orders[0].length){
+    const checkEarly=orders[0].includes('clean');
+    feedback('sort-feedback',checkEarly?'二次清孔要利用已经安装的导管。请先安排安装导管。':'灌注前复检要依据二次清孔后的结果。请把复检安排在二次清孔之后。',true);
+    return;
+  }
+  if(orders[2].length){
+    feedback('sort-feedback','清孔和复检都要在安放隔水栓前完成。请向前调整这两张卡。',true);
+    return;
+  }
+  if(orders[1][0]!=='clean'){
+    feedback('sort-feedback','二次清孔完成后，再复测孔底沉渣和泥浆指标。',true);
+    return;
+  }
+  setReady(true);
+  sortScene='installed';
+  draw(sortScene);
+  feedback('sort-feedback','顺序正确。进入下一步，查看二次清孔后的检测记录。');
+}
+function createTrial(){
+  trial={readings:initial[$('case').value],count:0,wrong:false,done:false,first:null,
+         message:'逐项比较检测结果与题设要求，再决定下一步。',warning:false};
+  $('reason').value='';
+  $('report').hidden=true;
+  $('report').textContent='';
+}
+function issues([depth,density,sand,viscosity]){
+  return [depth>50,density<1.03||density>1.10,sand>=2,viscosity!=='符合'];
+}
+function choose(action){
+  if(trial.done)return;
+  const failed=issues(trial.readings);
+  const allowed=!failed.some(Boolean);
+  const right=(action==='pour')===allowed;
+  if(trial.first===null)trial.first=right;
+  trial.warning=!right;
+  trial.wrong=action==='pour'&&!allowed;
+  if(trial.wrong){
+    trial.message=(failed[0]?'孔底沉渣仍超过题设要求。':'泥浆相对密度仍超出题设范围。')+' 开灌指令被拦截，请重新选择。';
+  }else if(action==='clean'&&!allowed){
+    trial.readings=followup[$('case').value];
+    trial.count++;
+    trial.message='补做清孔后的复检记录已更新。请再次核对每项结果。';
+  }else if(action==='pour'){
+    trial.done=true;
+    trial.message='本题各项复检结果均符合要求，可以进入后续灌注工序。';
+  }else{
+    trial.message='本题实测结果均符合要求，请结合记录重新判断。';
+  }
+  renderTrial();
+}
+function renderTrial(){
+  const failed=issues(trial.readings);
+  const [depth,density,sand,viscosity]=trial.readings;
+  const values=[depth+' mm',density.toFixed(2),sand.toFixed(1)+'%',viscosity];
+  $('table-caption').textContent=trial.count?'补做清孔后的复检记录':'二次清孔后的检测记录';
+  $('readings').replaceChildren(...metrics.map((name,i)=>{
+    const row=el('tr');
+    const th=el('th',name);th.scope='row';
+    row.append(th,el('td',values[i],trial.wrong&&failed[i]?'flag':''),el('td',limits[i]));
+    return row;
+  }));
+  $('clean').disabled=trial.done;
+  $('pour').disabled=trial.done;
+  $('reflect').hidden=!trial.done;
+  feedback('decision-feedback',trial.message,trial.warning);
+  draw(trial.done?'pour':trial.wrong?(failed[0]?'sediment':'mud'):trial.count?'retest':'data');
+}
+function tab(value){
+  $('sort').hidden=value!=='sort';
+  $('check').hidden=value!=='check';
+  $('choose-sort').setAttribute('aria-pressed',String(value==='sort'));
+  $('choose-check').setAttribute('aria-pressed',String(value==='check'));
+  if(value==='check')renderTrial();
+  else draw(sortScene);
+}
+function reset(){
+  orders=[[],[],[]];selected=null;dragging=null;setReady(false);
+  sortScene='start';
+  $('case').value='A';
+  createTrial();
+  renderSort();
+  feedback('sort-feedback','将两张卡放进时间轴，再提交检查。');
+  tab('sort');
+}
+function report(){
+  $('report').hidden=false;
+  const basis=$('reason').value.trim();
+  $('report').textContent=basis?
+    ['工序排序　通过','检测情景　'+$('case').value,
+      '首次开灌判断　'+(trial.first?'正确':'已订正'),
+      '补做清孔并复检　'+trial.count+' 次','判定依据　'+basis].join('\n'):
+    '填写判定依据后再生成记录。';
+  if(!basis)$('reason').focus();
+}
+const descriptions={
+  start:['钢筋笼已安放','在时间轴上安排两道工序，确认它们与导管、隔水栓的先后关系。'],
+  installed:['导管位于孔内','安装导管后，利用导管进行二次清孔，再复测沉渣和泥浆指标。'],
+  data:['二次清孔后的桩孔','对照实测结果与题设要求，确认是否可以开灌。'],
+  sediment:['孔底沉渣超出题设要求','橙色区域标出孔底残留沉渣。这一状态下暂停开灌，继续清孔并复检。'],
+  mud:['泥浆相对密度超出题设范围','橙色框标出需要复核的孔内泥浆区。继续清孔后，查看新的检测记录。'],
+  retest:['补做清孔后的桩孔','使用新的检测记录判断开灌条件。'],
+  pour:['首批混凝土灌注后','混凝土从导管底部流出并向上置换泥浆，图中导管底口处于混凝土中。']
+};
+function draw(mode){
+  const [title,info]=descriptions[mode];
+  $('scene-title').textContent=title;
+  $('scene-info').textContent=info;
+  $('section').setAttribute('aria-label',title);
+  const c=$('section').getContext('2d');
+  const ink='#214642', muted='#4c6c64', teal='#1b756b', amber='#a75422';
+  const water='#c8e3e8', earth='#ebe4d3', shell='#688788';
+  c.clearRect(0,0,560,421);
+  function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h);}
+  function line(points,color,width=1,dash=[]){
+    c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);
+    c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.stroke();c.setLineDash([]);
+  }
+  function label(text,x,y,color=ink,size=16){
+    c.fillStyle=color;c.font=size+'px "Microsoft YaHei",sans-serif';c.fillText(text,x,y);
+  }
+  function note(text,x,y,toY=y,color=muted){
+    line([[x,y],[378,toY],[418,toY]],color,1.15);
+    label(text,427,toY+6,color);
+  }
+  function arrow(x,y,X,Y,color=teal){
+    line([[x,y],[X,Y]],color,2);
+    const angle=Math.atan2(Y-y,X-x);
+    line([[X-10*Math.cos(angle-.5),Y-10*Math.sin(angle-.5)],[X,Y],[X-10*Math.cos(angle+.5),Y-10*Math.sin(angle+.5)]],color,2);
+  }
+  const x=133,right=358,floor=363;
+  rect(42,87,362,301,earth);
+  for(let y=103;y<386;y+=19){
+    for(let i=47+(y%3)*3;i<397;i+=24)line([[i,y],[i+7,y-5]],'#b4a78d');
+  }
+  line([[42,86],[403,86]],muted,2);
+  label('地面',44,72,muted,15);
+  rect(x,89,right-x,floor-89,'#f4f9f6');
+  rect(x+1,128,right-x-2,floor-128,water);
+  line([[x,86],[x,floor],[right,floor],[right,86]],ink,2.7);
+  rect(x-6,72,9,78,shell);rect(right-3,72,9,78,shell);
+  note('钢护筒',right+6,99,88);
+  line([[x+4,128],[right-4,128]],'#579bad',2);
+  note('泥浆',right-3,156,154,mode==='mud'?amber:muted);
+  const base=mode==='sediment'?31:mode==='retest'||mode==='pour'?0:8;
+  if(base){
+    rect(x+2,floor-base,right-x-4,base,mode==='sediment'?'#e6b080':'#d3c19f');
+    for(let i=x+6;i<right-8;i+=14)line([[i,floor-2],[i+5,floor-7]],amber,1);
+    note(mode==='sediment'?'残留沉渣':'孔底沉渣',right-2,floor-base/2,354,mode==='sediment'?amber:muted);
+  }
+  line([[161,350],[161,118],[330,118],[330,350]],'#87572e',2.7);
+  for(let y=140;y<345;y+=19)line([[161,y],[177,y],[177,y+5],[316,y+5],[316,y],[330,y]],'#9d744e',1.2);
+  note('钢筋笼',331,215,210);
+  if(mode!=='start'){
+    rect(229,57,32,258,mode==='pour'?'#a9bfb9':'#f8faf6');
+    line([[229,55],[229,314]],ink,3.5);line([[261,55],[261,314]],ink,3.5);
+    note('导管',261,265,255);
+  }
+  if(mode==='sediment'){
+    line([[x+5,333],[right-5,333],[right-5,360],[x+5,360],[x+5,333]],amber,2,[6,3]);
+  }
+  if(mode==='mud'){
+    line([[x+5,132],[right-5,132],[right-5,327],[x+5,327],[x+5,132]],amber,2,[6,3]);
+  }
+  if(mode==='pour'){
+    rect(x+2,285,right-x-4,76,'#a9bfb9');
+    for(let i=x+8;i<right-8;i+=17)for(let y=295+(i%3)*3;y<354;y+=14){
+      line([[i,y],[i+4,y-2]],'#799890',1);
+    }
+    line([[x+2,285],[229,285]],teal,2);
+    line([[261,285],[right-2,285]],teal,2);
+    line([[229,281],[229,315]],ink,3.5);line([[261,281],[261,315]],ink,3.5);
+    arrow(245,265,245,333);
+    arrow(245,333,196,319);arrow(245,333,293,319);
+    note('混凝土面',right-2,285,280,teal);
+    note('导管底口',261,315,339,teal);
+  }
+  label('剖面示意',43,407,muted,14);
+}
+allowDrop($('bank'),id=>place(id,null));
+$('validate').addEventListener('click',verifyOrder);
+$('choose-sort').addEventListener('click',()=>tab('sort'));
+for(const id of ['go-check','choose-check'])$(id).addEventListener('click',()=>{if(ready)tab('check');});
+$('clean').addEventListener('click',()=>choose('clean'));
+$('pour').addEventListener('click',()=>choose('pour'));
+$('case').addEventListener('change',()=>{createTrial();renderTrial();});
+$('make-report').addEventListener('click',report);
+$('reset').addEventListener('click',reset);
+reset();
+</script>
+</body>
+</html>

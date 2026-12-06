@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桥梁上部结构施工方法比选｜高速铁路桥隧施工与维护</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page:#091522; --surface:#102638; --surface2:#132d41; --border:#32556b;
+  --heading:#f0f8fd; --text:#e0edf6; --muted:#b0c8d8; --mint:#80e7d9;
+  --amber:#ffd09a; --danger:#ffc39f;
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+body{min-height:100vh;margin:0;color:var(--text);background:radial-gradient(ellipse at 72% -10%,#1b3e52 0,transparent 58%),var(--page);font-size:15px;line-height:1.53}
+h1,h2,h3,p{margin:0}
+button,select{font:inherit;color:inherit}
+button,select{border:1px solid #466c83;background:#173448;border-radius:6px;min-height:37px;padding:6px 12px}
+button{cursor:pointer}
+button:hover:enabled,select:hover{background:#215166;border-color:#83cbd4}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button[aria-pressed="true"], button[aria-current="true"]{border-color:#79dbd2;color:var(--mint);background:#214e57}
+button.primary{background:#82e7d9;border-color:#a9f2e7;color:#082830;font-weight:800;padding:8px 14px}
+button.primary:hover:enabled{background:#a0f4e6;color:#082830}
+.topbar{background:#0b1b2a;border-bottom:1px solid #294b60}
+.top-wrap,main{width:min(100% - 52px,1480px);margin:auto}
+.top-wrap{height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:750;display:flex;align-items:center;gap:12px;color:var(--heading);letter-spacing:.02em}
+.brand i{width:34px;height:16px;display:block;background:linear-gradient(var(--mint) 0 0) center 2px/100% 2px no-repeat,linear-gradient(var(--mint) 0 0) center 7px/100% 2px no-repeat,repeating-linear-gradient(90deg,transparent 0 4px,var(--mint) 4px 6px,transparent 6px 11px)}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar button,.board-head button{background:#0d2233;font-size:14px;color:#e1edf5;min-height:33px}
+main{padding:20px 0 24px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:15px}
+.course-label{color:#a6d4e1;letter-spacing:.1em;font-size:14px;font-weight:700}
+h1{font-size:clamp(25px,3.25vw,49px);line-height:1.22;letter-spacing:.005em;color:var(--heading);margin-top:5px}
+h1 span{color:var(--mint)}
+.session{display:flex;align-items:baseline;gap:8px;color:var(--muted);white-space:nowrap;font-size:14px}
+.session b{font:700 25px Consolas,monospace;color:var(--mint)}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.case-tab{text-align:left;display:flex;align-items:center;gap:10px;padding:8px 12px;min-width:0}
+.case-tab span:first-child{font:700 14px Consolas,monospace;color:#9dccda}
+.case-tab strong{font-size:15px}
+.case-tab small{margin-left:auto;color:#b5cbd7;font-size:13px;flex:none}
+.layout{display:grid;gap:13px;grid-template-columns:minmax(0,1.27fr) minmax(370px,1fr);align-items:start}
+.board,.panel{overflow:hidden;border:1px solid var(--border);border-radius:10px;background:var(--surface);min-width:0}
+.board-head{min-height:49px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 13px;background:#122b40;border-bottom:1px solid var(--border)}
+.board-head strong{font-size:15px}
+.scene{position:relative;background:radial-gradient(ellipse at center,#24495b99,#10283b88),linear-gradient(#78b6c522 1px,transparent 1px),linear-gradient(90deg,#78b6c522 1px,transparent 1px),#0d2334;background-size:auto,30px 30px,30px 30px;isolation:isolate}
+.scene::after{content:'';position:absolute;inset:12px;border:1px solid #689ca24b;pointer-events:none}
+canvas{display:block;width:100%;aspect-ratio:900/440}
+#scene-mode{position:absolute;top:21px;left:22px;color:#c5e7f1;background:#0c2232e8;border:1px solid #3a6b7c;border-radius:5px;padding:4px 8px;font-weight:650;font-size:13px;z-index:1}
+#hotspots button{position:absolute;translate:-50% -50%;min-width:36px;min-height:36px;padding:0;border-radius:50%;color:#d8f5f5;background:#113442;border-color:#96d7d9;box-shadow:0 0 0 4px #0f394d66;font:700 15px Consolas,monospace;z-index:2}
+#hotspots button[aria-pressed=true]{background:#8be4dc;color:#0c3340}
+.scene-controls{padding:9px 13px;background:#112a3b;border-block:1px solid #31566b}
+.switches,.stages,.panel-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.switches button,.stages button{font-size:14px;padding:4px 8px;min-height:32px}
+.stage-info{color:#d9e5ec;margin-top:8px;font-size:14px}
+.stages{margin-top:7px}
+.stages button[aria-current=true]{color:#ffdcac;border-color:#d8a36f;background:#514337}
+#evidence{padding:11px 13px 13px;background:#102436}
+.evidence-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.evidence-grid button{font-size:14px;min-width:0;min-height:40px;padding:4px 7px;font-weight:700}
+.evidence-grid span{font:700 13px Consolas,monospace;color:#a8dbe4;margin-right:4px}
+.evidence-card{min-height:64px;margin-top:8px;padding:8px 10px;border:1px solid #2f5871;border-radius:6px;background:#153045;font-size:14px;color:#d9e8f2}
+.evidence-card b{color:var(--mint);margin-right:6px}
+.panel{padding:15px;background:linear-gradient(160deg,#163044,#102538);overflow:visible}
+.phase{display:flex;gap:6px;margin-bottom:10px;color:var(--muted);align-items:center;font-weight:700;font-size:14px}
+.phase span{padding:4px 7px;border-radius:5px;white-space:nowrap}
+.phase .here{color:var(--mint);background:#244955}
+.panel h2{font-size:clamp(20px,2vw,29px);line-height:1.24;color:var(--heading);margin-bottom:7px}
+.lead{color:#c6dce8;margin-bottom:11px}
+.panel h3{font-size:16px;margin:10px 0 5px;color:#e9f6fc}
+.review-list{padding:0;list-style:none;margin:9px 0 12px;display:grid;gap:6px}
+.review-list li{padding:7px 9px;background:#143146;border:1px solid #2d5167;border-radius:5px}
+.review-list b{color:var(--mint);margin-right:7px}
+.review-list small{color:var(--muted);float:right;font-size:13px}
+.review-list .visited{border-color:#427f86}
+.badge{color:#b7dbe6;font-size:13px;font-weight:700}
+.matrix{display:grid;gap:5px;margin-bottom:7px}
+.method-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 7px;border:1px solid #31536a;border-radius:6px;background:#142f42;min-width:0}
+.method-row strong{font-size:14px}
+.method-row .rating{display:flex;gap:4px;flex:none}
+.rating button{min-height:29px;font-size:13px;padding:3px 6px;background:#10283b}
+.rating button[aria-pressed=true]{background:#255260}
+.method-row.mismatch{border-color:#ed9f74}
+.choose{display:grid;gap:6px;margin-top:9px}
+.choose label{display:grid;grid-template-columns:4.3em minmax(0,1fr);align-items:start;gap:7px;font-size:14px;font-weight:700}
+.choose label span{padding-top:7px}
+.choose select{min-width:0;width:100%;font-size:14px;font-weight:400;padding:6px 8px}
+.notice,.feedback{border-left:3px solid #69c6d0;background:#16384b;padding:8px 10px;border-radius:5px;margin:9px 0;color:#d8edf4;font-size:14px}
+.feedback.warn,.change{border-color:#e7ad73;background:#3b302a;color:var(--amber)}
+.feedback.good{border-color:#81dcb3;background:#173a39;color:#bcf2d6}
+.panel-actions{margin-top:10px}
+.result{display:grid;gap:8px}
+.result article{border:1px solid #385b70;border-radius:6px;padding:9px;background:#143044}
+.result article b{display:block;color:var(--mint);margin-bottom:3px}
+.result article p{font-size:14px}
+dialog{background:#102638;border:1px solid #437084;border-radius:10px;color:var(--text);max-width:min(720px,94vw);max-height:86vh;padding:17px;width:100%}
+dialog::backdrop{background:#020b16ce}
+.dialog-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.dialog-head h2{font-size:24px}
+.guide-steps{padding-left:22px}
+.guide-steps li{margin:8px 0}
+.guide-steps p{margin-top:3px;color:#c9dfec}
+.record-group{margin:9px 0;border:1px solid var(--border);padding:9px;border-radius:6px}
+.record-group p{margin:4px 0}
+@media(max-width:1070px){
+  .top-wrap,main{width:calc(100% - 26px)}
+  .layout{grid-template-columns:minmax(0,1.05fr) minmax(338px,1fr)}
+  .panel{padding:12px}
+  .case-tab small{display:none}
+}
+@media(max-width:740px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .session{display:none}
+  h1{font-size:clamp(25px,6vw,34px)}
+  .brand{gap:6px;font-size:13px}
+  .brand i{width:22px;flex:none}
+  .top-wrap{height:auto;min-height:57px;padding:6px 0;align-items:flex-start;flex-direction:column;gap:5px}
+  .toolbar button{min-height:29px;padding:3px 7px;font-size:13px}
+  .case-tab{gap:3px;padding:5px;display:grid;justify-items:start}
+  .case-tab strong{font-size:13px}
+  .evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .method-row{flex-wrap:wrap}
+  #scene-mode{left:14px;top:14px}
+}
+@media print{.topbar,main,dialog form,dialog button{display:none!important}dialog[open]{display:block;position:static;max-width:none;border:0;color:#111;background:#fff;padding:0}dialog *{color:#111!important;background:#fff!important}}
+@media(min-width:741px) and (max-height:820px){canvas{max-height:max(225px,calc(100svh - 456px))}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-wrap">
+    <span class="brand"><i aria-hidden="true"></i>高速铁路桥隧施工与维护</span>
+    <div class="toolbar">
+      <button id="records-button" type="button">比选记录</button>
+      <button id="guide-button" type="button">授课指引</button>
+      <button id="fullscreen" type="button">全屏</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><div class="course-label">项目一 ／ 任务 1.1</div><h1>桥梁上部结构<span>施工方法比选</span></h1></div>
+    <div class="session"><b id="progress"></b><span>组工况已完成复判</span></div>
+  </div>
+  <nav class="cases" aria-label="选择桥位" id="case-nav"></nav>
+  <div class="layout">
+    <section class="board" aria-label="桥位与工序示意">
+      <div class="board-head">
+        <strong id="scene-title"></strong><button type="button" id="reset-case">重演本工况</button>
+      </div>
+      <div class="scene">
+        <span id="scene-mode"></span>
+        <canvas width="900" height="440" id="bridge-drawing" role="img" aria-label="施工桥位示意"></canvas>
+        <div id="hotspots"></div>
+      </div>
+      <div class="scene-controls" id="scene-controls"></div>
+      <div id="evidence"></div>
+    </section>
+    <section class="panel" id="panel" aria-label="任务操作"></section>
+  </div>
+</main>
+<dialog id="guide">
+  <div class="dialog-head"><h2>授课指引</h2><form method="dialog"><button>返回课堂</button></form></div>
+  <ol class="guide-steps">
+    <li><strong>判读约束</strong><p>点开四条桥位资料，分别找出梁型、桥下作业限制、施工组织条件和优先目标。请一组学生用一句话说出影响选择的关键条件。</p></li>
+    <li><strong>比较方案</strong><p>逐项判断三种候选能否进入比选。在桥位图上切换施工方法并推进工序，说明推荐方案、取舍理由和一项复核事项。</p></li>
+    <li><strong>条件变化后复判</strong><p>先公布变更条件，再请学生说明原方案是否仍成立。三组案例可分组并行，课堂约需 8–12 分钟。</p></li>
+  </ol>
+  <p class="notice">数值和桥位均为课堂设例。结论仅适用于题设条件。方法叫法参考任务 1.1 云教材及 <a href="https://www.fhwa.dot.gov/bridge/pubs/hif22034.pdf#page=118" target="_blank" rel="noopener">FHWA 桥梁施工资料</a>。</p>
+</dialog>
+<dialog id="records">
+  <div class="dialog-head"><h2>施工方案比选记录</h2><form method="dialog"><button>返回课堂</button></form></div>
+  <div id="record-content"></div>
+  <button class="primary" id="download" type="button">下载比选记录</button>
+</dialog>
+<script>
+'use strict';
+const methods = {
+  precast: { name:'整孔梁预制架设', short:'预制架设', action:['梁场预制','运梁到桥头','架梁落位','逐孔架设'], explain:'用已验算的运架设备将预制梁运抵桥位，再在墩台上落位。' },
+  falsework: { name:'固定支架就地浇筑', short:'支架现浇', action:['处理支架基础','搭设支架与模板','就地浇筑与养护','按条件卸架'], explain:'支架和地基在成梁前承担施工荷载，卸架后梁体转由墩台支承。' },
+  cantilever: { name:'挂篮悬臂浇筑', short:'悬臂浇筑', action:['形成墩顶起步段','两侧挂篮就位','逐段对称浇筑','按设计顺序合龙'], explain:'由墩顶起步，两侧挂篮按施工阶段对称推进，最后按设计顺序合龙。' },
+  launch: { name:'节段预制顶推', short:'节段顶推', action:['台后预制节段','拼接梁段与导梁','梁体沿轴线顶推','就位落梁'], explain:'梁段在台后固定场地接长，梁体和导梁沿桥轴线经过各墩，最后落梁。' },
+  rotate: { name:'邻线施工后平转', short:'平转就位', action:['在线侧施工梁体','检查回转范围','批准窗口内平转','对位并锁定'], explain:'先在线侧完成梁体，再在批准的施工窗口内绕转轴平转并对位。' },
+  hold: { name:'暂缓选定施工方案', short:'暂缓选定' }
+};
+
+const cases = [
+  {
+    id:'land', tab:'陆上多跨简支梁', tag:'6 × 32 m · 等跨简支梁', title:'陆上多跨简支梁',
+    task:'工期优先。为这段重复跨选择优先方案，并给出能说服同组的依据。',
+    candidates:['precast','falsework','cantilever'],
+    base:{
+      facts:[
+        {title:'梁型与重复跨',text:'6 孔 32 m 标准简支梁。设计允许整孔预制架设或支架现浇。',at:[410,142]},
+        {title:'梁场与运梁线',text:'梁场已具备供梁能力，运梁通道及架桥机进场条件已落实。',at:[122,218]},
+        {title:'桥下作业面',text:'桥下平地连续，允许搭设支架，需复核基础承载与沉降。',at:[516,355]},
+        {title:'工期任务',text:'首批梁可在下部结构施工期间预制，目标是减少桥位占用时间。',at:[747,220]}
+      ],
+      feasible:['precast','falsework'], preferred:'precast',
+      why:['重复标准跨且运架条件已落实，制梁可与下部结构施工并行。','桥下允许搭设支架，因此必须在桥位现浇。','有施工便道即可跳过运架设备和梁体的复核。'], correctWhy:0,
+      checks:['复核运梁路线承载与净空、架桥机工况及落梁支承。','只核对拌和站日供应量。','只检查梁面外观和桥面线形。'], correctCheck:0,
+      reasons:{precast:'梁场、运梁通道及架设设备已到位，重复跨可组织流水作业。',falsework:'桥下有连续作业面。现场需按跨组织支架、浇筑与养护。',cantilever:'本题是标准简支梁，设计条件只允许整孔预制或支架现浇。'}
+    },
+    change:'唯一可达的运梁通道需长期封闭，附近也无可用预制场；混凝土供应和桥下支架作业条件照常。',
+    revised:{
+      replacements:{1:'运梁通道长期封闭，附近没有可用预制场。小型施工车辆与混凝土仍可进入。',3:'继续压缩工期，同时满足桥位实际运输条件。'},
+      feasible:['falsework'],preferred:'falsework',
+      why:['跨数多，整孔梁仍能通过封闭的运梁通道。','整孔梁无法运入，桥下仍可支架作业，可在桥位现浇。','现浇要等到运梁通道恢复才可以开始。'], correctWhy:1,
+      checks:['复核架桥机出厂时的涂装。','复核支架地基承载、沉降及预压和卸架条件。','只核对混凝土强度等级。'],correctCheck:1,
+      reasons:{precast:'整孔梁失去运输通道，附近也没有替代梁场。',falsework:'桥下仍有作业面，混凝土供应仍具备。',cantilever:'简支梁施工设计条件与原工况相同。'}
+    }
+  },
+  {
+    id:'river', tab:'通航河道连续梁', tag:'48 + 80 + 48 m · 连续箱梁', title:'通航河道连续梁',
+    task:'主航道持续通航。确定主跨做法，并识别施工阶段需要复核的问题。',
+    candidates:['falsework','cantilever','launch'],
+    base:{
+      facts:[
+        {title:'航道控制',text:'主航道持续通航，禁止在通航区布设落地支架。',at:[442,358]},
+        {title:'主梁设计',text:'主梁为变截面预应力连续箱梁，设计按挂篮悬臂浇筑考虑。',at:[448,142]},
+        {title:'墩顶起步',text:'墩顶起步段、临时固结设计和两侧挂篮作业条件均已落实。',at:[270,207]},
+        {title:'台后作业场',text:'台后尚无可用节段场，未设计顶推施工体系。',at:[105,266]}
+      ],
+      feasible:['cantilever'],preferred:'cantilever',
+      why:['主跨有通航限制，墩顶具备对称悬浇条件。','既然可以通航，就能够在主航道下搭设支架。','各墩都已完成，任何连续箱梁都可以直接顶推。'],correctWhy:0,
+      checks:['复核预制整孔梁的公路转弯半径。','复核墩梁临时固结、两侧施工荷载差和施工线形。','只检查桥面铺装进度。'],correctCheck:1,
+      reasons:{falsework:'主航道内禁设落地支架，跨越主航道的支架方案在本题受限。',cantilever:'起步段和临时固结已落实，挂篮可从墩顶对称施工。',launch:'本题缺少台后节段场和顶推施工设计。'}
+    },
+    change:'方案重新设计为等截面连续箱梁，顶推工况验算和台后预制场均已落实，挂篮方案仍可行。新的优先目标是减少水上高处作业。',
+    revised:{
+      replacements:{1:'已改为等截面预应力连续箱梁，方案比选阶段已完成顶推工况验算。',3:'台后节段场与顶推作业线已落实。业主优先减少水上高处作业。'},
+      feasible:['cantilever','launch'],preferred:'launch',
+      why:['挂篮方案可行，所以绝对不能同时考虑顶推。','梁段可在台后集中预制，梁体沿桥轴顶推，符合新的作业目标。','顶推时梁体始终只承受成桥状态的内力。'],correctWhy:1,
+      checks:['复核导梁、临时滑道、过墩工况及顶推过程的受力变化。','只验算运营期列车荷载。','只复核水上支架能否搭设。'],correctCheck:0,
+      reasons:{falsework:'主航道的落地支架禁设条件仍然有效。',cantilever:'挂篮仍具备比选条件，但水上高处作业相对集中。',launch:'新的梁型和施工阶段验算支持顶推，台后场地可承担节段作业。'}
+    }
+  },
+  {
+    id:'rail',tab:'跨既有铁路',tag:'64 m 跨线梁 · 单跨比选',title:'跨既有铁路',
+    task:'尽量把梁体施工放在线侧。核对跨线就位的条件，再决定能否推进。',
+    candidates:['rotate','launch','falsework'],
+    base:{
+      facts:[
+        {title:'既有线限制',text:'运营线路净空必须保持。题设不允许在行车范围搭设落地支架。',at:[445,355]},
+        {title:'线侧施工场',text:'梁体可在线侧施工，平转回转范围与转轴布置已在方案阶段核对。',at:[234,265]},
+        {title:'跨线施工窗口',text:'已批准一次跨线就位窗口。试转、对位和保障条件需另行复核。',at:[510,212]},
+        {title:'桥轴线台后',text:'台后施工空间不足，且当前设计没有设置顶推作业体系。',at:[737,244]}
+      ],
+      feasible:['rotate'],preferred:'rotate',
+      why:['桥位跨既有线，平转可以在列车通过时随意进行。','线侧可施工梁体，具备回转空间，并有批准的跨线就位窗口。','线侧场地可以直接作为任意方向的台后顶推场。'],correctWhy:1,
+      checks:['只核对桥下支架拆除日期。','复核回转包络、转体平衡、对位控制及批准窗口内的作业安排。','只核对梁段预制场的模板编号。'],correctCheck:1,
+      reasons:{rotate:'线侧能组织施工，回转范围具备，且已有跨线就位窗口。',launch:'既缺桥轴线台后场地，也缺顶推施工设计。',falsework:'既有线路运营范围内不允许布设落地支架。'}
+    },
+    change:'原批准的跨线就位窗口取消，尚未取得替代窗口。其余场地和运营限制照常。',
+    revised:{
+      replacements:{2:'原跨线就位窗口已取消，尚无重新批准的窗口。'},
+      feasible:[],preferred:'hold',
+      why:['梁体已经可以在线侧施工，因此可在无窗口时直接跨线转体。','先把平转改成沿轴顶推，既有线窗口约束就会消失。','平转缺少批准窗口，其余候选仍受场地或运营限制，应先补齐条件。'],correctWhy:2,
+      checks:['只验算成桥荷载，按计划跨线就位。','沿用已取消的窗口及其作业计划。','重新核实可用窗口与防护条件，再复审就位方案。'],correctCheck:2,
+      reasons:{rotate:'平转仍可作为待复核方案，但本题缺少实行跨线就位的批准窗口。',launch:'台后空间不足，顶推施工设计也未落实。',falsework:'运营范围内禁设落地支架的限制依然存在。'}
+    }
+  }
+];
+const canvas = document.querySelector('#bridge-drawing');
+const ctx = canvas.getContext('2d');
+const steel = { front:'#578292', end:'#446a80', top:'#9bc0c8', edge:'#b0c8cd' };
+const litBeam = { front:'#337e80', end:'#275765', top:'#82ded4', edge:'#a5f6eb' };
+const equipment = { front:'#aa7547', end:'#755039', top:'#e7b574', edge:'#ffd59d' };
+const earth = { front:'#233c43', end:'#192f35', top:'#334f52', edge:'#4f6c6f' };
+
+function point(x,y,z) { return [88 + x + z *.62, 345 - y + x*.047 - z*.34]; }
+function polygon(points, fill, stroke) {
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+}
+function wire(points, color, width=1.5, dash=[]) {
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+}
+function cuboid(x,y,z,length,height,depth,palette=steel) {
+  const a=point(x,y,z),b=point(x+length,y,z),c=point(x+length,y,z+depth);
+  const d=point(x,y+height,z),e=point(x+length,y+height,z);
+  const f=point(x+length,y+height,z+depth),g=point(x,y+height,z+depth);
+  polygon([a,b,e,d],palette.front,palette.edge);
+  polygon([b,c,f,e],palette.end,palette.edge);
+  polygon([d,e,f,g],palette.top,palette.edge);
+}
+function label(text, x, y, color='#d5e9ec', align='center') {
+  ctx.font='600 16px "Microsoft YaHei", sans-serif';
+  ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(text,x,y);
+}
+function arrow(a,b,color='#ffd397'){
+  wire([a,b],color,2.6);
+  const angle=Math.atan2(b[1]-a[1],b[0]-a[0]), len=10;
+  wire([[b[0]-len*Math.cos(angle-.5),b[1]-len*Math.sin(angle-.5)],b,[b[0]-len*Math.cos(angle+.5),b[1]-len*Math.sin(angle+.5)]],color,2.6);
+}
+function deck(x,length,y=149,p=litBeam,z=-13){cuboid(x,y,z,length,12,64,p);}
+function pier(x,floor=0) {
+  cuboid(x-25,floor,-15,50,10,63);
+  cuboid(x-10,floor+10,-3,20,125-floor,40);
+  cuboid(x-23,135,-15,46,14,63);
+}
+function supports(start,end) {
+  for(let x=start;x<end;x+=32){
+    wire([point(x,5,1),point(x,149,1)],'#dcab72',2);
+    wire([point(x,5,1),point(x+30,145,1)],'#aa865b',1);
+  }
+}
+function workshop(x,z){
+  cuboid(x,0,z,93,6,84,earth);
+  cuboid(x+7,8,z+12,78,10,50,equipment);
+  cuboid(x+15,19,z+17,63,9,42,steel);
+}
+function drawLand() {
+  cuboid(0,-12,-58,710,12,184,earth);
+  wire([point(4,1,-41),point(695,1,-41)],'#80a5a5',3,[12,8]);
+  label('运梁通道',193,393);
+}
+function drawRiver() {
+  cuboid(0,-15,-54,710,10,173,{front:'#174754',end:'#163544',top:'#215563',edge:'#327582'});
+  cuboid(0,-10,-54,125,13,173,earth);
+  cuboid(585,-10,-54,125,13,173,earth);
+  for(let z=-44;z<117;z+=16){
+    const x=146+(z%27);
+    wire([point(x,-4,z),point(x+94,-4,z)],'#4f8591',1);
+    wire([point(521-(z%35),-4,z),point(563,-4,z)],'#4f8591',1);
+  }
+  arrow(point(314,3,-46),point(314,3,103),'#91d9ec');
+  label('主航道',434,377,'#9fdee8');
+}
+function drawRail(){
+  cuboid(0,-12,-58,710,12,184,earth);
+  const z0=-52,z1=118;
+  polygon([point(348,1,z0),point(421,1,z0),point(421,1,z1),point(348,1,z1)],'#192f40','#6491a1');
+  for(let z=z0+7;z<z1;z+=12)wire([point(358,2,z),point(411,2,z)],'#657783',3);
+  [369,401].forEach(x=>wire([point(x,4,z0),point(x,4,z1)],'#b7cdd7',2));
+  label('既有运营线路',448,382,'#a1d1df');
+}
+function drawPlan(method, stage, whichCase) {
+  if(!method) return;
+  if(method==='precast'){
+    if(stage<2){
+      workshop(9,-8);
+      if(stage===1){deck(65,92,166,litBeam);arrow(point(122,190,13),point(313,190,13));}
+    }else{
+      deck(stage===2?107:293,93);
+      if(stage===3){deck(107,93);deck(200,93);deck(386,93);}
+      cuboid(105,179,28,stage===3?380:96,7,8,equipment);
+      arrow(point(stage===3?338:151,184,18),point(stage===3?338:151,164,18));
+    }
+  }
+  if(method==='falsework'){
+    const [start,end]=whichCase==="rail"?[243,524]:whichCase==="river"?[108,655]:[107,665];
+    cuboid(start,2,-18,end-start,8,59,earth);
+    if(stage===1||stage===2)supports(start+4,end-13);
+    if(stage>=1)deck(start,end-start,149,stage===1?equipment:litBeam);
+    if(stage===3)arrow(point(410,155,17),point(410,76,17),'#95d9df');
+  }
+  if(method==='cantilever'){
+    [230,523].forEach(x=>{
+      const n=[64,120,192,stage===3?293:192][stage];
+      deck(x-n/2,n);
+      if(stage===1||stage===2){
+        cuboid(x-n/2,163,38,23,24,10,equipment);
+        cuboid(x+n/2-22,163,38,23,24,10,equipment);
+        arrow(point(x-30,184,20),point(x-n/2-24,184,20));
+        arrow(point(x+30,184,20),point(x+n/2+24,184,20));
+      }
+    });
+  }
+  if(method==='launch'){
+    workshop(7,-9);
+    const end=[186,295,542,661][stage];
+    deck(63,end-63);
+    if(stage===1||stage===2){
+      polygon([point(end,149,0),point(end+68,154,0),point(end,161,0)],equipment.front,equipment.edge);
+      arrow(point(end-33,185,7),point(end+58,185,7));
+    }
+    if(stage===3)arrow(point(532,181,7),point(532,154,7));
+  }
+  if(method==='rotate'){
+    const pivot=[243,150,14], angle=[-1.14,-1.14,-.58,0][stage];
+    const tip=[pivot[0]+Math.cos(angle)*281,pivot[1],pivot[2]+Math.sin(angle)*190];
+    wire([point(...pivot),point(...tip)],'#8ce3d5',14);
+    wire([point(...pivot),point(...tip)],'#c2f5e7',2);
+    const p=point(...pivot); ctx.beginPath(); ctx.arc(...p,8,0,Math.PI*2);ctx.fillStyle='#ffc685';ctx.fill();
+    if(stage===1||stage===2)arrow(point(tip[0]+16,168,tip[2]),point(tip[0]+63,168,tip[2]+60));
+  }
+}
+function drawScene(c, state, round) {
+  const bounds=canvas.getBoundingClientRect();
+  const scale=Math.min(window.devicePixelRatio||1,2);
+  const width=Math.max(1,Math.round(bounds.width*scale)),height=Math.max(1,Math.round(bounds.height*scale));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  ctx.setTransform(width/900,0,0,height/440,0,0);
+  ctx.clearRect(0,0,900,440);
+  if(c.id==='land')drawLand();
+  if(c.id==='river')drawRiver();
+  if(c.id==='rail')drawRail();
+  const piers=c.id==='land'?[107,199,292,386,479,573,665]:c.id==='river'?[108,230,523,655]:[243,524];
+  piers.forEach(x=>pier(x,c.id==='river'?-3:0));
+  if(state.method){
+    drawPlan(state.method,state.step,c.id);
+  } else {
+    const start=piers[0]-24,end=piers[piers.length-1]+22;
+    wire([point(start,160,0),point(end,160,0)],'#8fced7',2,[10,7]);
+    wire([point(start,160,62),point(end,160,62)],'#5d98a8',2,[10,7]);
+  }
+  if(!state.method) round.facts.forEach((fact,i)=>{
+    const [x,y]=fact.at;
+    const target=[x,y+(i%2===0?35:28)];
+    wire([[x,y],target],'#547f91',1,[3,4]);
+  });
+}
+const $ = selector => document.querySelector(selector);
+const letters = ['A','B','C','D'];
+const shiftNames = ['读取桥位','方案比选','条件复判'];
+const makeForm = () => ({ rating:{}, preferred:'', why:'', check:'', feedback:null, result:null });
+const makeWork = () => ({ round:0, stage:'read', fact:0, seen:new Set([0]), method:'', step:0, forms:[makeForm(),makeForm()] });
+const worksheets = cases.map(makeWork);
+let active = 0;
+const esc = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cNow = () => cases[active];
+const sNow = () => worksheets[active];
+const formNow = () => sNow().forms[sNow().round];
+
+function dataFor(c, changed) {
+  if(!changed) return c.base;
+  return {
+    ...c.revised,
+    facts:c.base.facts.map((f,i)=>({...f,text:c.revised.replacements[i] ?? f.text}))
+  };
+}
+function button(name, key, value='', pressed=null, css='', extra='') {
+  return '<button type="button" class="'+css+'" data-action="'+key+'" data-value="'+value+'"'
+    +(pressed===null?'':' aria-pressed="'+pressed+'"')+' '+extra+'>'+name+'</button>';
+}
+function factsMarkup(round, s) {
+  const buttons=round.facts.map((f,i)=>button('<span>'+letters[i]+'</span>'+esc(f.title),'fact',i,s.fact===i,'','id="fact-'+i+'"')).join('');
+  const f=round.facts[s.fact];
+  return '<div class="evidence-grid">'+buttons+'</div><p class="evidence-card" aria-live="polite"><b>'+esc(f.title)+'</b>'+esc(f.text)+'</p>';
+}
+function phases(s) {
+  const here=s.round ? 2 : s.stage==='read' ? 0 : 1;
+  return '<div class="phase" aria-label="当前环节">'+shiftNames.map((n,i)=>'<span'+(here===i?' class="here" aria-current="step"':'')+'>'+n+'</span>').join('')+'</div>';
+}
+function readPanel(c,s,round) {
+  return '<h2>'+c.title+'</h2><p class="lead">'+c.task+'</p>'
+    +'<ul class="review-list">'+round.facts.map((f,i)=>'<li class="'+(s.seen.has(i)?'visited':'')+'"><b>'+letters[i]+'</b>'+esc(f.title)+'<small>'+(s.seen.has(i)?'已读':'待查看')+'</small></li>').join('')+'</ul>'
+    +'<p class="notice">点击桥位图上的字母或下方资料卡。读完四条，再判断哪些候选方案具备条件。</p>'
+    +'<div class="panel-actions">'+button('开始方案比选','begin','',null,'primary','id="begin" '+(s.seen.size<4?'disabled':''))+'</div>';
+}
+function formSelect(id,label,options,selected,prompt) {
+  return '<label for="'+id+'"><span>'+label+'</span><select id="'+id+'"><option value="">'+prompt+'</option>'
+    +options.map(([value,name])=>'<option value="'+value+'"'+(String(value)===selected?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
+}
+function comparePanel(c,s,round) {
+  const model=s.forms[s.round];
+  if(model.result) return resultPanel(c,s,round,model.result);
+  const matrix = c.candidates.map(id=>{
+    const name=methods[id].name;
+    const rating=(label,value)=>button(label,'rate',id+'|'+value,model.rating[id]===value,'','aria-label="'+name+'，'+label+'" id="rate-'+id+'-'+value+'"');
+    return '<div class="method-row'+(model.feedback?.wrong?.includes(id)?' mismatch':'')+'"><strong>'+name+'</strong><span class="rating">'+rating('进入比选','yes')+rating('当前受限','no')+'</span></div>';
+  }).join('');
+  const byNum = entries=>entries.map((text,i)=>[i,text]);
+  const available = c.candidates.filter(id=>model.rating[id]==='yes');
+  const choices = [...available, ...(c.candidates.every(id=>model.rating[id]==='no')?['hold']:[])];
+  const opts = choices.map(id=>[id,methods[id].name]);
+  const feedback = model.feedback ? '<p class="feedback warn" role="status">'+esc(model.feedback.text)+'</p>' : '';
+  return '<h2>'+(s.round?'条件变更后，重新选方案':'哪些方案能进入比选？')+'</h2>'
+    +(s.round?'<p class="notice change"><b>新增条件</b>　'+c.change+'</p>':'<p class="lead">先逐一判断可行性，再选择优先方案和开工前要复核的事项。</p>')
+    +'<div class="matrix" aria-label="候选方案可行性">'+matrix+'</div>'
+    +'<div class="choose">'
+    +formSelect('preferred','优先方案',opts,model.preferred,'请先判断候选方案')
+    +formSelect('why','取舍理由',byNum(round.why),model.why,'请选择一条符合题设的依据')
+    +formSelect('check','复核事项',byNum(round.checks),model.check,'请选择一项优先复核事项')
+    +'</div>'+feedback+'<div class="panel-actions">'+button('提交'+(s.round?'复判':'比选'),'submit','',null,'primary','id="submit"')+'</div>';
+}
+function resultPanel(c,s,round,result) {
+  const title=methods[result.preferred].name;
+  const outset=s.forms[0].result;
+  const rows=c.candidates.map(id=>'<li><b>'+(round.feasible.includes(id)?'可比选':'受限')+'</b>'+methods[id].short+'　'+round.reasons[id]+'</li>').join('');
+  if(!s.round) return '<h2>初次比选完成</h2><p class="feedback good" role="status"><strong>'+title+'</strong>　'+esc(result.why)+'</p>'
+    +'<ul class="review-list">'+rows+'</ul>'
+    +'<p class="notice"><b>开工前复核</b>　'+esc(result.check)+'</p>'
+    +'<div class="panel-actions">'+button('揭示变更条件','change','',null,'primary','id="change"')+'</div>';
+  const nextCases=cases.map((_,i)=>i).filter(i=>i!==active&&!worksheets[i].forms[1].result);
+  return '<h2>条件变化后的结论</h2><p class="notice change">'+c.change+'</p>'
+    +'<div class="result"><article><b>原工况　'+methods[outset.preferred].name+'</b><p>'+esc(outset.why)+'</p></article>'
+    +'<article><b>变更后　'+title+'</b><p>'+esc(result.why)+'</p></article></div>'
+    +'<p class="notice"><b>优先复核</b>　'+esc(result.check)+'</p>'
+    +'<div class="panel-actions">'+(nextCases.length?button('进入下一桥位','case',nextCases[0],null,'primary','id="next-case"'):'')
+    +button('查看比选记录','records','',null,nextCases.length?'':'primary','id="result-records"')+'</div>';
+}
+
+function renderScene(c,s,round) {
+  $('#scene-title').textContent=c.title+'　／　'+c.tag;
+  $('#scene-mode').textContent=s.method ? methods[s.method].name : s.round ? '变更后桥位' : '桥位条件';
+  $('#bridge-drawing').setAttribute('aria-label',c.title+(s.method?'，'+methods[s.method].action[s.step]:'桥位'));
+  $('#hotspots').innerHTML=s.method?'':round.facts.map((f,i)=>button(letters[i],'fact',i,s.fact===i,'','id="hot-'+i+'" aria-label="读取'+esc(f.title)+'" style="left:'+f.at[0]/9+'%;top:'+f.at[1]/4.4+'%"')).join('');
+  const switches = button('查看桥位','method','',!s.method,'','id="show-site"')+c.candidates.map(id=>button(methods[id].short,'method',id,s.method===id,'','id="show-'+id+'"')).join('');
+  const method=methods[s.method];
+  $('#scene-controls').innerHTML='<div class="switches" aria-label="切换施工示意">'+switches+'</div>'
+    +(method?'<p class="stage-info">'+method.explain+'</p><div class="stages" aria-label="预览工序">'+method.action.map((title,i)=>button(title,'step',i,null,'','id="step-'+i+'" aria-current="'+(s.step===i)+'"')).join('')+'</div>':'');
+  $('#evidence').innerHTML=factsMarkup(round,s);
+  drawScene(c,s,round);
+}
+
+function render(focusId) {
+  const c=cNow(),s=sNow(),round=dataFor(c,s.round);
+  $('#progress').textContent=worksheets.filter(w=>w.forms[1].result).length+' / '+cases.length;
+  $('#case-nav').innerHTML=cases.map((item,i)=>button('<span>0'+(i+1)+'</span><strong>'+item.tab+'</strong><small>'
+    +(worksheets[i].forms[1].result?'已复判':worksheets[i].forms[0].result?'已初判':'待比选')+'</small>',
+    'case',i,null,'case-tab','id="case-'+i+'" aria-current="'+(i===active)+'"')).join('');
+  $('#panel').innerHTML=phases(s)+(s.stage==='read'?readPanel(c,s,round):comparePanel(c,s,round));
+  renderScene(c,s,round);
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
+}
+
+function progressTo(form, round, caseData) {
+  const missing=caseData.candidates.filter(id=>!form.rating[id]);
+  if(missing.length) return {text:'请给每种候选标记能否进入比选。',wrong:missing};
+  const mistyped=caseData.candidates.filter(id=>(form.rating[id]==='yes')!==round.feasible.includes(id));
+  if(mistyped.length) return {text:mistyped.map(id=>methods[id].short+'：'+round.reasons[id]).join(' '),wrong:mistyped};
+  if(!form.preferred||form.why===''||form.check==='') return {text:'请补齐优先方案、取舍理由和复核事项。'};
+  if(form.preferred!==round.preferred) return {text:'可行性判断正确。请再对照当前工况的优先目标，比较可行方案的作业组织。'};
+  if(Number(form.why)!==round.correctWhy) return {text:'方案选对了。再找一条能说明为什么此时优先采用它的题设依据。'};
+  if(Number(form.check)!==round.correctCheck) return {text:'请核对所选工法的临时支承、设备、受力或运营窗口，判断哪项复核对应本方案。'};
+  form.result={preferred:form.preferred,why:round.why[Number(form.why)],check:round.checks[Number(form.check)]};
+  return null;
+}
+
+function showRecords() {
+  const data=worksheets.map((w,i)=>({c:cases[i],forms:w.forms})).filter(x=>x.forms[0].result);
+  $('#record-content').innerHTML=data.length?data.map(({c,forms})=>'<section class="record-group"><h3>'+c.title+'</h3>'
+    +forms.map((f,i)=>{const r=f.result;return r?'<p><b>'+(i?'变更后':'原工况')+'　'+methods[r.preferred].name+'</b></p><p>'+esc(r.why)+'</p><p>复核　'+esc(r.check)+'</p>':'';}).join('')+'</section>').join('')
+    :'<p class="notice">完成任一桥位的初次方案比选后，记录会出现在这里。</p>';
+  $('#download').disabled=!data.length;
+  $('#records').showModal();
+}
+
+document.addEventListener('click',event=>{
+  const el=event.target.closest('button[data-action]');if(!el)return;
+  const {action,value}=el.dataset,s=sNow(),f=formNow(),c=cNow();
+  let focusId=el.id;
+  switch(action){
+    case 'case': active=Number(value);focusId='case-'+active;break;
+    case 'fact': s.fact=Number(value);s.seen.add(s.fact);if(el.id.startsWith('fact-'))s.method='';break;
+    case 'method': s.method=value;s.step=0;break;
+    case 'step': s.step=Number(value);break;
+    case 'begin': s.stage='compare';focusId='rate-'+c.candidates[0]+'-yes';break;
+    case 'rate': {
+      const [id,mark]=value.split('|');
+      f.rating[id]=mark;
+      if(f.preferred===id&&mark==='no'||f.preferred==='hold'&&mark==='yes')f.preferred='';
+      f.feedback=null;
+      break;
+    }
+    case 'submit':
+      f.feedback=progressTo(f,dataFor(c,s.round),c);
+      if(f.result){
+        s.method=f.result.preferred==='hold'?'':f.result.preferred;s.step=0;
+        focusId=s.round?'result-records':'change';
+      }
+      break;
+    case 'change': s.round=1;s.method='';s.step=0;s.fact=Object.keys(c.revised.replacements).map(Number)[0];focusId='fact-'+s.fact;break;
+    case 'records': showRecords();return;
+  }
+  render(focusId);
+});
+
+$('#panel').addEventListener('change',event=>{
+  const id=event.target.id;
+  if(!['preferred','why','check'].includes(id))return;
+  formNow()[id]=event.target.value;
+  formNow().feedback=null;
+  render(id);
+});
+$('#reset-case').addEventListener('click',()=>{
+  if(sNow().forms[0].result&&!window.confirm('重新演练会清除当前桥位的比选记录。继续吗？')) return;
+  worksheets[active]=makeWork();
+  render('fact-0');
+});
+$('#guide-button').addEventListener('click',()=>$('#guide').showModal());
+$('#records-button').addEventListener('click',showRecords);
+$('#download').addEventListener('click',()=>{
+  const rows=['# 桥梁上部结构施工方案比选记录'];
+  worksheets.forEach((w,i)=>{
+    if(!w.forms[0].result)return;
+    rows.push('', '## '+cases[i].title);
+    w.forms.forEach((f,index)=>{
+      if(!f.result)return;
+      if(index)rows.push('变更条件　'+cases[i].change);
+      rows.push((index?'变更后':'原工况')+'　'+methods[f.result.preferred].name, f.result.why, '优先复核　'+f.result.check);
+    });
+  });
+  const url=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='桥梁施工方案比选记录.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('#fullscreen').addEventListener('click',async()=>{
+  try {
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    $('#fullscreen').textContent='可使用浏览器全屏';
+  }
+});
+document.addEventListener('fullscreenchange',()=>$('#fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏');
+new ResizeObserver(()=>drawScene(cNow(),sNow(),dataFor(cNow(),sNow().round))).observe(canvas);
+render();
+</script>
+</body>
+</html>

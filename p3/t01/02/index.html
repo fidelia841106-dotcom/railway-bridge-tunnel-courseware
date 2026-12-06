@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>桥梁班组一日作业 · 任务单交互推演</title>
+<style>
+:root{color-scheme:dark;--bg:#081320;--panel:#102337;--line:#294458;--fg:#eef6fd;--dim:#b2c7d7;--mint:#80ede2;--amber:#ffc379;--mono:Consolas,"Microsoft YaHei",monospace}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 74% 8%,#133043 0,transparent 55%),var(--bg);color:var(--fg);font:16px/1.6 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;min-height:100vh}button{cursor:pointer;color:inherit;font:inherit;border:1px solid var(--line);background:#152b3d;border-radius:6px;padding:7px 13px}button:hover:enabled{background:#1c3d4c;border-color:#6db4bf}button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}button:disabled{opacity:.55;cursor:default}.top{padding:10px clamp(12px,3.5vw,65px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0a1725;gap:12px}.brand,.actions,.toolgroup,.tools,.framehead,.step,.guidehead,.legend,.intro,.figurehead{display:flex;align-items:center;gap:10px}.brand{letter-spacing:.045em;font-weight:700}.brand svg{width:45px;height:32px;stroke:var(--mint);fill:none;stroke-width:1.8}.actions button{font-size:14px;background:transparent;padding:5px 10px}
+main{max-width:1720px;margin:auto;padding:clamp(17px,2.8vh,34px) clamp(12px,3.5vw,65px)}.intro{justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:18px}.crumb,.eyebrow,.smallcap{font:600 13px/1.5 var(--mono);letter-spacing:.08em;color:#95bfcc}.crumb{margin-bottom:4px}h1{font-size:clamp(32px,3.35vw,54px);line-height:1.22;letter-spacing:.015em;margin:0}h1 em{font-style:normal;color:var(--mint)}h2{font-size:clamp(24px,1.9vw,33px);line-height:1.38;margin:12px 0 8px}h3{margin:0;font-size:19px}p{margin:8px 0 14px}.steps{display:flex;border:1px solid var(--line);padding:4px;border-radius:9px;background:#0a1928;gap:2px}.step{border:1px solid transparent;background:transparent;color:#bdd0dd;padding:7px 15px;font-weight:700}.step i{font:700 13px/1 var(--mono);color:#8aabbd}.step[aria-current="step"]{background:#173c49;border-color:#427d89;color:#a4fff1}.step[aria-current="step"] i{color:var(--mint)}
+.layout{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(315px,1fr);gap:16px;align-items:stretch}.frame,.side{border:1px solid #355069;border-radius:10px;overflow:hidden}.frame{background:#0b1b29;display:flex;flex-direction:column}.framehead{justify-content:space-between;padding:11px 16px;background:#112638;border-bottom:1px solid var(--line);flex-wrap:wrap}.framehead strong{display:flex;align-items:center;gap:9px}.framehead strong:before{content:"";width:4px;height:14px;background:var(--mint)}.toolgroup{gap:4px;flex-wrap:wrap}.toolgroup button,.tools button{padding:4px 10px;font-size:14px}.toolgroup .sel{color:var(--mint);border-color:#519b9c;background:#183e47}
+#viewport{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:clamp(345px,48vh,610px);background-color:#0b1e2e;background-image:linear-gradient(#3f889715 1px,transparent 1px),linear-gradient(90deg,#3f889715 1px,transparent 1px),radial-gradient(ellipse at 50% 53%,#183c4b 0%,#0c1d2c 76%);background-size:32px 32px,32px 32px,100% 100%}#viewport:after{content:"";pointer-events:none;position:absolute;inset:12px;z-index:2;--c:linear-gradient(#4c8791,#4c8791);background:var(--c) left top/18px 1px,var(--c) left top/1px 12px,var(--c) right top/18px 1px,var(--c) right top/1px 12px,var(--c) left bottom/18px 1px,var(--c) right bottom/18px 1px;background-repeat:no-repeat}
+#viewmount{position:absolute;inset:0}#busy{position:absolute;inset:40% 8% auto;text-align:center;color:var(--dim);pointer-events:none}.tools{justify-content:space-between;flex-wrap:wrap;padding:9px 15px;background:#0f2334;border-top:1px solid var(--line)}.tools small{color:var(--dim);font-size:13px}.side{padding:clamp(18px,1.8vw,30px);background:linear-gradient(140deg,#172d41,#102033 80%);display:flex;flex-direction:column}.eyebrow{color:var(--mint)}#panelText{color:#cee0ea;margin:3px 0 14px}.legend{font-size:13px;color:var(--dim);padding:9px 0;gap:20px;flex-wrap:wrap}.key{display:inline-flex;align-items:center;gap:8px}.dot{width:9px;height:9px;display:inline-block;background:var(--mint);border-radius:50%}.dot.amber{background:var(--amber)}.key .dash{height:2px;width:18px;background:#97bac7}
+#choices{display:grid;gap:8px}#choices button{text-align:left;display:flex;align-items:center;gap:12px;padding:9px 12px;min-height:42px;background:#132b40}#choices button:hover{border-color:#77c5ce}.letter{min-width:25px;height:25px;display:inline-grid;place-items:center;border:1px solid #567480;border-radius:5px;color:#acdbe0;font:700 14px/1 var(--mono)}#choices button.picked{border-color:var(--amber)}#choices .picked .letter{color:var(--amber);border-color:#a97942}
+.feedback{padding:12px 14px;background:#112d3d;color:#c6dce5;border-left:3px solid #569fab;border-radius:3px;margin:16px 0;font-size:15px}.feedback strong{display:block;color:#e5f4fa;margin-bottom:3px}.feedback[data-tone="bad"]{border-color:#eb9c62;background:#322b2a}.feedback[data-tone="ok"]{border-color:#78d7b7;background:#153831}
+#advance{margin-top:auto;width:100%;color:#082d35;background:var(--mint);border-color:var(--mint);font-weight:750}#advance:hover:enabled{background:#adfff2}.minor{align-self:center;font-size:13px;padding:5px 12px;margin-top:8px;background:none;border:0;color:#c4d9e3}
+dialog{max-width:min(700px,95vw);max-height:91vh;overflow:auto;background:#112638;color:var(--fg);border:1px solid #477185;border-top:3px solid var(--mint);border-radius:8px;padding:22px}dialog::backdrop{background:#030b14d9}.guidehead,.figurehead{justify-content:space-between}.guidehead button,.figurehead button{padding:4px 12px}.guidebody{padding-left:22px}.guidebody li{margin:9px 0}#drawing{width:min(1000px,94vw);max-width:1000px}#drawing figure{margin:12px 0}#drawing img{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;background:white}figcaption{margin:6px 0;color:#b7cdd9;font-size:13px}#drawing .prompt{padding:10px 13px;border-left:3px solid var(--mint);background:#173043}.answer{color:var(--mint)}footer{display:flex;justify-content:space-between;color:#9db2c3;font-size:13px;margin:10px 0 0;gap:12px;flex-wrap:wrap}
+@media(max-width:930px){.layout{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr)}.side{padding:16px}.step{padding:6px 11px}}
+@media(max-width:730px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;gap:12px}.side{min-height:0}#viewport{min-height:310px}.tools{padding:7px 12px}.brand{font-size:14px}.brand svg{width:32px}.actions{gap:4px}.actions button{padding:4px 6px;font-size:12px}.framehead{padding:8px 10px}.toolgroup button{padding:4px 7px}.top{gap:5px}}
+@media(max-width:460px){#viewport{min-height:265px}.framehead{gap:5px}.framehead strong{font-size:14px}.toolgroup{gap:2px}.tools small{font-size:12px}main{padding-top:13px}.legend{gap:10px}}
+
+:root{--sheet:#102637;--lineBright:#40677d}h1{font-size:clamp(28px,3.1vw,50px)}.side{padding:clamp(16px,1.65vw,24px)}.framehead{padding:10px 13px}.framehead .toolgroup{margin-left:auto}
+.sheet-area{flex:1;padding:clamp(13px,2vw,26px);min-height:440px;background:radial-gradient(ellipse at top right,#183a4a,#0e2132 75%);min-width:0}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sheet-head h2{margin:1px 0 0;font-size:clamp(21px,2.15vw,34px)}.sheet-id{font:700 13px Consolas,monospace;letter-spacing:.05em;color:#bbe0e5}
+.pill{font-size:13px;white-space:nowrap;border:1px solid #4f7886;padding:4px 8px;border-radius:4px;color:#a7ebde;background:#183744}
+.info-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.info-strip div{padding:9px 11px;border:1px solid #3e6174;border-radius:6px;background:#112a3c}
+.info-strip dt{color:#a7cad8;font-size:12px}.info-strip dd{margin:0;font-weight:650;font-size:14px;line-height:1.5}
+.table-wrap{overflow:auto;border:1px solid #3e6279;border-radius:7px;margin:8px 0 13px}.sheet-table{border-collapse:collapse;width:100%;min-width:475px;background:#112a3d;font-size:14px;text-align:left}
+th,td{padding:9px 11px;border-bottom:1px solid #36576b;vertical-align:middle}thead{background:#1b3b4d;color:#c3f1ef}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{white-space:nowrap}.compact td,.compact th{padding:7px 9px}.row-alt td,.row-alt th{color:#ebccab}
+select{font:inherit;background:#112739;color:#e7f4f8;border:1px solid #587984;border-radius:4px;padding:4px 8px;max-width:100%}select:focus-visible{outline:2px solid var(--amber)}
+.num-select{min-width:60px;font:700 14px Consolas,monospace}.follow-note{padding:9px 11px;background:#172f40;border-left:3px solid #6eadb7;color:#d6e9eb;font-size:14px;margin:10px 0}.follow-note.warn{border-left-color:#eb9c62;background:#302a2b}
+.subheading{font-size:16px;margin:12px 0 4px}.subtext{color:#b9d3df;font-size:14px;margin:7px 0}.plan-tools{display:flex;gap:6px;flex-wrap:wrap}.plan-tools button{font-size:13px;padding:4px 9px}
+#choices button{line-height:1.42}#advance:disabled{opacity:1;color:#c0dbe0;background:#224553;border-color:#487481}.side .minor{padding:5px 8px}
+#workview{position:relative;border:1px solid #3e6375;background:radial-gradient(ellipse at center,#1e4051,#0c1e2d);border-radius:8px;overflow:hidden;min-height:170px}
+#workview svg,.detail-art{display:block;width:100%;height:auto}
+#workview .map-hotspots{position:absolute;inset:0}#workview .map-hotspots button{position:absolute;transform:translate(-50%,-50%);background:#132e42;border:1px solid #afe0e5;color:#f3ffff;border-radius:6px;padding:5px 7px;font:700 13px Consolas,monospace;min-width:40px}
+#workview .map-hotspots button.active{background:#543e29;border-color:#ffc078;color:#ffdeaa}#workview .map-hotspots button.done{border-color:#78dec5;color:#b6ffeb}
+.evidence-box{margin-top:10px;display:grid;grid-template-columns:minmax(132px,.8fr) minmax(0,1fr);gap:10px;border:1px solid #396276;background:#102635;border-radius:8px;overflow:hidden;min-height:142px}
+.evidence-box .detail-art{height:148px;object-fit:contain;background:#122d3f}.evidence-text{padding:10px 11px}.evidence-text h3{font-size:16px}.evidence-text p{margin:5px 0 7px;color:#c5dce5;font-size:13px}.evidence-text button{font-size:13px;padding:4px 8px}
+.good{color:#9bf5d9}.caution{color:#ffcb95}.status-key{font-size:13px;color:#b4d0dc;padding:5px 2px}.report-buttons{display:flex;gap:8px;justify-content:space-between;margin-top:7px}.report-buttons .minor{margin:0}.report-buttons button{font-size:13px}
+#guide .cite{font-size:13px;color:#c4d6dc}
+@media(max-width:560px){.steps{width:100%;justify-content:space-between}.steps .step{font-size:12px;padding:6px 4px;gap:4px}.steps .step i{font-size:11px}.intro{gap:9px;margin-bottom:11px}.toolgroup button{font-size:11px;padding:4px 6px}.top .actions button{font-size:11px;padding:5px}.info-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.evidence-box{grid-template-columns:1fr}.evidence-box .detail-art{max-height:165px}.sheet-area{min-height:0}#workview{min-height:0}.sheet-head{margin-bottom:11px}}
+</style></head><body>
+<header class="top"><div class="brand"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 14h44M2 18h44M8 18v9h4v-9m10 0v9h4v-9m10 0v9h4v-9M4 10h40m-36-3v5m7-5v5m7-5v5m7-5v5m7-5v5"/></svg>高速铁路桥隧施工与维护</div><div class="actions"><button id="guideBtn">授课指引</button><button id="fullBtn">全屏</button></div></header>
+<main><div class="intro"><div><div class="crumb">项目三　/　任务 3.1　桥梁养护要求</div><h1>桥梁班组<em>一日作业</em></h1></div><nav class="steps" aria-label="实训环节"><button class="step" data-phase="0"><i>01</i>读任务单</button><button class="step" data-phase="1"><i>02</i>班前准备</button><button class="step" data-phase="2"><i>03</i>完工回检</button><button class="step" data-phase="3"><i>04</i>班后记录</button></nav></div>
+<div class="layout">
+<section class="frame" aria-label="任务单与作业场景"><div class="framehead"><strong>日计划工单</strong><div class="toolgroup" aria-label="工单页面"><button data-sheet="front">派工单正面</button><button data-sheet="back">劳力与工机具</button><button data-sheet="field">现场回检</button><button data-sheet="report">班后记录</button></div></div><div class="sheet-area" id="sheet"></div></section>
+<aside class="side"><span class="eyebrow" id="eyebrow"></span><h2 id="question"></h2><p id="panelText"></p><div id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div><button id="advance"></button><div class="report-buttons"><button id="replay" class="minor">↺　重做实训</button><button id="export" hidden>导出班后记录</button></div></aside>
+</div></main>
+<dialog id="guide"><div class="guidehead"><h3>授课指引 · 约 8–10 分钟</h3><button id="closeGuide">关闭</button></div><ol class="guidebody"><li><b>读单与准备 · 3 分钟</b>　用工单正面确认范围，再翻到背面。请学生说出分工依据，以及领用数量和应带数量的差别。</li><li><b>回检 · 3–4 分钟</b>　让学生点击三个现场点。追问“哪一处要返工并再次回检？相邻跨的发现怎样记录？”</li><li><b>班后记录 · 2–3 分钟</b>　核对完成数、复查事项和工具回收数量。补齐记录后试着导出班后记录。</li></ol><p class="cite">依据上海局《桥梁班组一日作业指导书》Q/SHT0605-201-2025 和《桥面检查作业指导书》编制。工单编号、人员、工量、机具数量与点位均为课堂案例。</p></dialog>
+<script>const $=id=>document.getElementById(id);
+const stages=['读任务单','班前准备','完工回检','班后记录'],pages=['front','back','field','report'];
+const people=[
+ {id:'a',name:'组员甲',skill:'已完成桥面排水项目实操训练'},
+ {id:'b',name:'组员乙',skill:'负责现场影像采集和检查记录'},
+ {id:'c',name:'组员丙',skill:'已分配另一作业点'}
+];
+const tools=[
+ {id:'light',name:'手电筒',plan:2,out:1},
+ {id:'hook',name:'清理钩',plan:1,out:1},
+ {id:'camera',name:'作业记录仪',plan:1,out:1}
+];
+const places=[
+ {id:'P01',name:'小里程侧泄水孔',scope:true,x:28,detail:'篦子边缘还有碎屑，初次回检未达到清理要求。'},
+ {id:'P02',name:'大里程侧泄水孔',scope:true,x:58,detail:'篦子表面和所见孔口干净，未见杂物。'},
+ {id:'P03',name:'相邻跨梁端止水带',scope:false,x:86,detail:'可见止水带边缘有异常缝隙，成因和范围待复核。'}
+];
+let phase,page,unlocked,scope,assignments,outgoing,permission,gate,active,decision,reworked,recovered,submitted,notice;
+function reset(){
+ phase=0;page='front';unlocked=0;scope='';assignments={clean:'',record:''};outgoing=Object.fromEntries(tools.map(x=>[x.id,x.out]));
+ permission=false;gate=false;active='';decision={};reworked=false;recovered=false;submitted=false;notice=null;render();
+}
+function message(title,body,tone='info'){notice={title,body,tone}}
+const front=()=>`<div class="sheet-head"><div><div class="sheet-id">日计划工单　/　QL-01</div><h2>桥面排水检查与清理</h2></div><span class="pill">教学任务单</span></div>
+<dl class="info-strip"><div><dt>作业处所</dt><dd>T 梁教学桥 A · 第 05 跨</dd></div><div><dt>计划工量</dt><dd>两处泄水孔</dd></div><div><dt>回检项目</dt><dd>观察篦子及可见孔口、核对现场工具</dd></div></dl>
+<div class="table-wrap"><table class="sheet-table"><thead><tr><th scope="col">点位</th><th scope="col">部位</th><th scope="col">本单作业</th></tr></thead><tbody>
+<tr><th scope="row">P01</th><td>小里程侧泄水孔</td><td>检查、清理、完工回检</td></tr><tr><th scope="row">P02</th><td>大里程侧泄水孔</td><td>检查、清理、完工回检</td></tr>
+<tr class="row-alt"><th scope="row">P03</th><td>相邻跨梁端止水带</td><td>相邻点位，供定位对照</td></tr></tbody></table></div>
+<p class="follow-note">班前，核对作业处所、人员分工与领用数量。班后，汇总回检情况及需另行复核的发现。</p>`;
+const opt=(value,text,selected)=>`<option value="${value}"${value===selected?' selected':''}>${text}</option>`;
+const back=()=>`<div class="sheet-head"><div><div class="sheet-id">日计划工单　/　QL-01 · 反面</div><h2>劳力组织与工机具</h2></div><span class="pill">${phase===1?'班前核对':'分工记录'}</span></div>
+<dl class="info-strip">${people.map(x=>`<div><dt>${x.name}</dt><dd>${x.skill}</dd></div>`).join('')}</dl>
+<div class="table-wrap"><table class="sheet-table compact"><thead><tr><th scope="col">任务</th><th scope="col">分工</th></tr></thead><tbody>
+${[['clean','排水孔检查与清理'],['record','现场记录与配合回检']].map(([id,name])=>`<tr><th scope="row">${name}</th><td><select aria-label="${name}" id="${id}"${phase!==1?' disabled':''}>${opt('','请选择组员',assignments[id])}${people.map(x=>opt(x.id,x.name,assignments[id])).join('')}</select></td></tr>`).join('')}
+</tbody></table></div><div class="table-wrap"><table class="sheet-table compact"><thead><tr><th scope="col">工具</th><th scope="col">应带</th><th scope="col">实带</th></tr></thead><tbody>
+${tools.map(x=>`<tr><th scope="row">${x.name}</th><td>${x.plan}</td><td><select class="num-select" aria-label="${x.name}实带数量" data-out="${x.id}"${phase!==1?' disabled':''}>${[0,1,2,3].map(i=>opt(i,i,outgoing[x.id])).join('')}</select></td></tr>`).join('')}
+</tbody></table></div>`;
+function floorPlan(){
+ return `<div id="workview"><svg viewBox="0 0 800 222" aria-hidden="true"><defs>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#31546a" stroke-width="1"/></pattern>
+ <pattern id="sleepers" width="17" height="42" patternUnits="userSpaceOnUse"><path d="M8 1v40" stroke="#75a4af" stroke-width="3" opacity=".58"/></pattern></defs>
+ <rect width="800" height="222" fill="url(#grid)"/>
+ <path d="M44 70h713v100H44Z" fill="#314b5c" stroke="#9ababf" stroke-width="2"/>
+ <path d="M44 70h713m-713 100h713" stroke="#bed0d1" stroke-width="3"/>
+ <rect x="44" y="97" width="713" height="42" fill="url(#sleepers)"/>
+ <path d="M44 106h713M44 130h713" stroke="#d1e3e3" stroke-width="2"/>
+ <rect x="87" y="51" width="482" height="137" rx="8" fill="none" stroke="#82e7dc" stroke-width="2" stroke-dasharray="8 6"/>
+ <path d="M87 52v136m482-136v136" stroke="#70a3ad" stroke-width="1.1"/>
+ <path d="M588 55v129" stroke="#f8b975" stroke-width="2" stroke-dasharray="4 4"/>
+ <g fill="#cbe5e9" font-family="Microsoft YaHei,sans-serif" font-size="19" font-weight="700">
+ <text x="93" y="37">第 05 跨 · 工单范围</text><text x="608" y="37" fill="#f7cea0">相邻跨</text>
+ <text x="47" y="207" font-size="15">小里程</text><text x="752" y="207" font-size="15" text-anchor="end">大里程</text></g></svg>
+ <div class="map-hotspots">${places.map(x=>`<button data-point="${x.id}" class="${x.id===active?'active':decision[x.id]?'done':''}" style="left:${x.x}%;top:65%" aria-label="${x.id} ${x.name}">${x.id}</button>`).join('')}</div></div>`;
+}
+function detailImage(id){
+ const debris=id==='P01'&&!reworked;
+ const grate=`<rect x="54" y="38" width="218" height="106" rx="9" fill="#223541" stroke="#9eb8bc" stroke-width="3"/>
+ <path d="M75 57h177m-177 18h177m-177 18h177m-177 18h177m-177 18h177" stroke="#aac0c0" stroke-width="3"/>
+ ${debris?'<path d="M185 78l14-6 16 7 11-7 16 11 7 16-13 10-19-4-9 8-17-12-10-12Z" fill="#b48662"/><path d="M191 91l22 5 14-8m-18 12 6-17m9 13 15 1" stroke="#f4c393" fill="none" stroke-width="1.4"/>':''}`;
+ const joint=`<path d="M0 0h300v80H0m0 27h300v73H0" fill="#69818a" stroke="#b3c8c9"/><path d="M0 82h300v23H0Z" fill="#28444d"/><path d="M0 87h158l21 9h47l13-9h61" fill="none" stroke="#efbd84" stroke-width="3"/>`;
+ return `<svg class="detail-art" viewBox="0 0 300 180" role="img" aria-label="${id==='P03'?'相邻跨止水带边缘示意':debris?'泄水孔篦子留有碎屑示意':'清洁的泄水孔篦子示意'}"><defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r=".8" fill="#506777"/></pattern></defs><rect width="300" height="180" fill="#35505e"/><rect width="300" height="180" fill="url(#dots)"/>${id==='P03'?joint:grate}</svg>`;
+}
+function field(){
+ const card=places.find(x=>x.id===active);
+ return `<div class="sheet-head"><div><div class="sheet-id">日计划工单　/　QL-01 · 回检</div><h2>查看完工现场</h2></div><span class="pill">教学场景</span></div>${floorPlan()}
+ ${card?`<article class="evidence-box">${detailImage(card.id)}<div class="evidence-text"><h3>${card.id}　${card.name}</h3><p>${card.id==='P01'&&reworked?'返工后再次观察，篦子边缘已清干净。':card.detail}</p><span class="smallcap">${card.scope?'本单作业点':'相邻跨发现'}　/　局部示意</span></div></article>`:'<p class="subtext">点击 P01、P02 或 P03，打开现场局部并选择回检结论。</p>'}`;
+}
+const labelDecision={rework:'待返工并复检',pass:'回检通过',refer:'范围外发现，待移交复核'};
+const counted=()=>['P01','P02'].filter(k=>decision[k]==='pass').length;
+const issues=()=>[
+ ...(scope!=='inside'?['请重新确认本单作业范围。']:[]),
+ ...(readiness()?['班前工单仍有待确认项。']:[]),
+ ...(counted()!==2?['两处计划点位都要完成回检。']:[]),
+ ...(decision.P03!=='refer'?['补记相邻跨止水带的发现及移交事项。']:[]),
+ ...(!recovered?['清理钩领用 1 件，回收记录仍是 0 件。']:[])
+];
+function report(){
+ const stat=decision.P03==='refer'?'已记录，待移交复核':'待补充';
+ return `<div class="sheet-head"><div><div class="sheet-id">日计划工单　/　QL-01 · 班后</div><h2>班后记录</h2></div><span class="pill">${submitted?'已生成':'待核对'}</span></div>
+ <dl class="info-strip"><div><dt>计划点位</dt><dd>2 处</dd></div><div><dt>回检通过</dt><dd>${counted()} / 2 处</dd></div><div><dt>相邻跨发现</dt><dd>${stat}</dd></div></dl>
+ <div class="table-wrap"><table class="sheet-table compact"><thead><tr><th scope="col">点位</th><th scope="col">部位</th><th scope="col">班后记录</th></tr></thead><tbody>
+ ${places.map(x=>`<tr><th scope="row">${x.id}</th><td>${x.name}</td><td>${labelDecision[decision[x.id]]||'待复核'}${x.id==='P01'&&decision[x.id]==='pass'?'（返工后）':''}</td></tr>`).join('')}
+ </tbody></table></div><div class="table-wrap"><table class="sheet-table compact"><thead><tr><th scope="col">工具</th><th scope="col">领用</th><th scope="col">已回收</th></tr></thead><tbody>
+ ${tools.map(x=>`<tr><th scope="row">${x.name}</th><td>${outgoing[x.id]}</td><td class="${x.id==='hook'&&!recovered?'caution':''}">${x.id==='hook'&&!recovered?0:outgoing[x.id]}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function add(label,key,pressed=false){
+ const b=document.createElement('button');b.type='button';b.dataset.action=key;b.textContent=label;
+ if(pressed)b.className='picked';$('choices').append(b);
+}
+function readiness(){
+ if(assignments.clean!=='a'||assignments.record!=='b')return ['分工还需调整','核对甲、乙两位组员的训练和记录职责。组员丙在另一作业点。'];
+ if(tools.some(x=>outgoing[x.id]!==x.plan))return ['实带数量有差异','逐项对照应带和实带栏，补齐或更正数量。'];
+ if(!gate)return ['还需核对进场条件','先处置案例中的确认缺项。'];
+ return null;
+}
+function render(){
+ const isRead=phase===0,isPrep=phase===1,isField=phase===2;
+ const display={front,back,field,report};$('sheet').innerHTML=display[page]();
+ document.querySelectorAll('[data-phase]').forEach(b=>{const i=+b.dataset.phase;b.disabled=i>unlocked;if(i===phase)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-sheet]').forEach(b=>{b.disabled=pages.indexOf(b.dataset.sheet)>Math.min(3,Math.max(1,unlocked));b.classList.toggle('sel',page===b.dataset.sheet);b.setAttribute('aria-pressed',String(page===b.dataset.sheet))});
+ const choices=$('choices');choices.replaceChildren();
+ $('eyebrow').textContent=stages[phase];$('advance').disabled=false;$('advance').hidden=false;$('export').hidden=!submitted||phase!==3;
+ let tips;
+ if(isRead){
+   $('question').textContent='今天做哪两处？';$('panelText').textContent='阅读派工单正面，确认这张单上的计划范围。';
+   [['只做 P01','one'],['P01 和 P02','inside'],['P01、P02、P03 全部处理','all']].forEach(x=>add(...x,x[1]===scope));
+   tips=scope==='inside'?['范围已确认','本单计划检查、清理 P01 和 P02 两处泄水孔。','ok']:scope?['请再核对范围','P03 与两处泄水孔在不同跨，工单的计划工量是两处。','bad']:['先看处所，再看工量','同一张图里可能标了相邻点位，计划范围以工单正面为准。'];
+   $('advance').textContent='翻到工单反面 →';$('advance').disabled=scope!=='inside';
+ }else if(isPrep){
+   $('question').textContent='班组准备好了吗？';$('panelText').textContent='在反面安排两项任务，核对实带工具数量。案例初始的进场确认信息有一项待核对。';
+   if(!gate)add('核对待确认信息','check');
+   if(permission&&!gate){add('暂缓进入，取得确认后再复核','wait');add('先进入，稍后再补确认','go')}
+   tips=gate?['进场条件已复核','本案例的确认信息已补齐。继续核对分工与实带数量。','ok']:permission?['进场确认缺一项','请选择此时应怎样处理。']:['根据工单准备','分工看技能与岗位，机具看应带与实带。'];
+   $('advance').textContent='核对并进入回检 →';
+ }else if(isField){
+   const card=places.find(x=>x.id===active);
+   $('question').textContent=card?'怎样填写 '+card.id+'？':'回检发现了什么？';
+   $('panelText').textContent=card?'观察局部，再根据工单范围和现场状态选择一条记录。':'现场作业已完成，点击图上三个点位，比对完工状态。';
+   if(card){
+     if(active==='P01'&&decision.P01==='rework'&&!reworked)add('查看返工后的现场','reworked');
+     add('本单作业点，回检通过','pass',decision[active]==='pass');
+     add('本单作业点，需返工并复检','rework',decision[active]==='rework');
+     add('范围外发现，记录并移交','refer',decision[active]==='refer');
+   }
+   tips=['已通过 '+counted()+' / 2 处','相邻跨发现独立记录。计划工量栏只统计本单的两处泄水孔。'];
+   $('advance').textContent='汇总班后记录 →';
+ }else{
+   $('question').textContent=submitted?'班后记录已生成':'对一对回收数量';
+   $('panelText').textContent=submitted?'记录已汇总工量、回检结果、移交事项和工具回收数量。':'核对回检结果和机具清点表，补齐差异后提交。';
+   if(!recovered)add('重新清点清理钩','recover');
+   tips=submitted?['回检与清点均已核对','可导出本次教学班后记录。','ok']:['核对完再提交','检查两处计划点位、相邻跨发现和三种工具的回收数量。'];
+   $('advance').textContent=submitted?'查看班后记录':'提交班后记录';
+ }
+ const f=$('feedback'),{title,body,tone='info'}=notice||{title:tips[0],body:tips[1],tone:tips[2]};
+ const strong=document.createElement('strong');strong.textContent=title;f.dataset.tone=tone;f.replaceChildren(strong,document.createTextNode(body));
+}
+function enter(i){phase=i;page=pages[i];notice=null;render()}
+function setPage(key){page=key;notice=null;render()}
+function exportRecord(){
+ const rows=[['工单','类型','项目','记录'],['QL-01','分工','排水孔检查与清理','组员甲'],['QL-01','分工','现场记录与配合回检','组员乙'],
+  ...places.map(x=>['QL-01','回检',x.id+' '+x.name,labelDecision[decision[x.id]]+(x.id==='P01'?'（返工后）':'')]),
+  ...tools.map(x=>['QL-01','工具',x.name,'领用 '+outgoing[x.id]+'，回收 '+outgoing[x.id]]),
+  ['QL-01','工量','回检通过','2 / 2 处']];
+ const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a'),link=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.href=link;a.download='桥梁班组班后记录_QL-01_教学案例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(link),1000);
+}
+$('choices').onclick=e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const k=b.dataset.action;notice=null;
+ if(phase===0){scope=k;submitted=false}
+ else if(phase===1){
+   if(k==='check')permission=true;
+   if(k==='wait'){gate=true;permission=false}
+   if(k==='go')message('先停在准备环节','当前缺少确认信息。请先复核，再进入案例现场。','bad');
+ }else if(phase===2){
+   if(k==='reworked'){reworked=true;submitted=false;message('已打开返工后的画面','再次观察 P01 的篦子，更新回检结论。');}
+   else{
+     const expected=active==='P01'&&!reworked?'rework':active==='P03'?'refer':'pass';
+     if(k===expected){decision[active]=k;submitted=false;message('已记入工单',labelDecision[k]+'。','ok')}
+     else message('再核对点位和现场状态',active==='P03'?'P03 位于相邻跨。记录发现，后续另行复核。':active==='P01'&&!reworked?'篦子上仍有碎屑，应记录返工并再次回检。':'当前所见孔口已清理，记录本单点位的回检状态。','bad');
+   }
+ }else if(k==='recover'){recovered=true;message('清理钩已找回','复点后回收数量为 1 件，与领用记录一致。','ok')}
+ render();
+};
+$('sheet').onclick=e=>{
+ const b=e.target.closest('[data-point]');if(!b||phase!==2)return;
+ active=b.dataset.point;notice=null;render();
+};
+$('sheet').onchange=e=>{
+ const element=e.target;
+ if(element.matches('#clean,#record'))assignments[element.id]=element.value;
+ if(element.matches('[data-out]'))outgoing[element.dataset.out]=+element.value;
+ submitted=false;
+ if(notice){notice=null;const f=$('feedback');const header=document.createElement('strong');header.textContent='工单已更新';f.dataset.tone='info';f.replaceChildren(header,document.createTextNode('可继续核对分工与领用数量。'))}
+};
+$('advance').onclick=()=>{
+ if(phase===0&&scope!=='inside')return;
+ if(phase===1){const error=readiness();if(error){message(...error,'bad');page='back';render();return}}
+ if(phase<3){unlocked=Math.max(unlocked,phase+1);enter(phase+1);return}
+ const missing=issues();page='report';
+ if(missing.length)message('还有项目待补齐',missing.join(' '),'bad');else{submitted=true;notice=null}
+ render();
+};
+document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>enter(+b.dataset.phase));
+document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>setPage(b.dataset.sheet));
+$('replay').onclick=reset;$('export').onclick=exportRecord;
+$('guideBtn').onclick=()=>$('guide').showModal();$('closeGuide').onclick=()=>$('guide').close();
+$('fullBtn').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('fullBtn').textContent='请按 F11'}};
+document.onfullscreenchange=()=>$('fullBtn').textContent=document.fullscreenElement?'退出全屏':'全屏';
+reset();
+</script></body></html>

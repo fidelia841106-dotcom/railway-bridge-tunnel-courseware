@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>塔吊翻模施工工序交互推演｜高速铁路桥隧施工与维护</title>
+<style>
+:root{color-scheme:light;--paper:#fffefa;--page:#edf2ef;--ink:#193b3c;--muted:#486762;--rule:#cad9d4;--teal:#15695e;--pale:#e7f4ed;--orange:#924019;--warm:#ffecdd;--red:#982c25;--rose:#fff0ed;font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--page)}main{max-width:1500px;margin:auto;padding:clamp(12px,2.45vw,35px)}
+button,select,textarea{font:inherit;color:inherit}button,select{padding:7px 10px;min-height:39px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+button{cursor:pointer}button:hover:enabled{border-color:var(--teal)}button:disabled,select:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ab551f;outline-offset:2px}
+header,.tabs,.actions,.rowhead,.reader-nav,.form-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;align-items:start;margin-bottom:17px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,40px);line-height:1.3}h2{font-size:21px}h3{font-size:15px}.helper{font-size:.88rem;color:var(--muted)}header .helper{margin-bottom:3px}
+.tabs{margin-bottom:12px}.tabs button[aria-pressed=true]{border-color:var(--teal);background:var(--pale);font-weight:700;color:var(--teal)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(282px,1fr);gap:13px;align-items:start}
+.panel,.figure,.pool,.map-panel{border:1px solid var(--rule);border-radius:10px;background:var(--paper);min-width:0}.panel,.pool,.map-panel{padding:clamp(12px,1.65vw,21px)}
+.figure{margin:0;overflow:hidden}.figure figcaption{padding:10px 16px;border-bottom:1px solid var(--rule)}
+.figure .stage{background:#0e202f;background-image:linear-gradient(90deg,#a4e0f013 1px,transparent 1px),linear-gradient(#a4e0f013 1px,transparent 1px);background-size:22px 22px}
+canvas{display:block;width:100%;height:auto}.figure canvas{max-height:440px;object-fit:contain}
+#scene-status{padding:10px 16px 13px}.read-copy{margin:8px 0 13px}
+.group{margin:10px 0 12px}.group h3{padding:0 0 5px;color:var(--muted)}.learn-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px}
+.reader-nav,.actions{margin-top:11px}.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:700}
+.chip{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-size:.87rem;line-height:1.33}
+.chip[aria-pressed=true]{background:var(--pale);border-color:var(--teal);font-weight:700}
+.mini{width:45px;height:37px;flex:0 0 45px;background:#dfefe9;border-radius:4px;object-fit:contain;pointer-events:none}
+.exercise{display:grid;grid-template-columns:minmax(185px,230px) minmax(0,1fr);gap:12px;align-items:start}
+.pool .rowhead,.map-panel .rowhead{justify-content:space-between;gap:5px}.pool .helper,.map-panel .helper{margin:4px 0}
+#cards{display:grid;gap:5px;margin-top:9px;max-height:565px;overflow:auto;padding:3px}
+#cards .chip{padding:4px 6px;cursor:grab}.handle{touch-action:none;display:flex;align-items:center;justify-content:center;color:#54746b;font-size:1rem;flex:none;min-width:16px;align-self:stretch;cursor:grab}
+.map-scroll{overflow:auto;padding:4px 3px 7px;margin-top:6px}
+.flow{min-width:689px;display:grid;grid-template-columns:repeat(4,minmax(87px,1fr) 20px) minmax(96px,1fr) 20px minmax(98px,1fr);grid-template-rows:repeat(5,auto 20px) auto;align-items:center;text-align:center}
+.flow .arrow{font-size:1.1rem;color:var(--teal);font-weight:700}
+.slot{border:1.5px dashed #9eb8ae;border-radius:6px;background:#f4f8f4;min-height:50px;min-width:0;text-align:left;display:flex;align-items:center;gap:2px;padding:3px}
+.slot .target{width:100%;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;padding:3px;text-align:center;color:var(--muted);font-size:.81rem}
+.slot[data-kind=branch]{background:#f6f2e9;border-color:#b5aa8d}
+.slot.filled{border-style:solid;background:#edf6f1}.slot .chip{flex:1;background:none;min-height:42px;padding:1px;border:0;font-size:.82rem}
+.slot .mini{width:36px;height:32px;flex-basis:36px}.slot .handle{min-width:12px;font-size:.9rem}
+.slot[data-right=yes]{border-color:#298450;background:#edf9ef}.slot[data-right=no]{border-color:#b35548;background:var(--rose)}
+.slot .mark{font-weight:800;font-size:.85rem;flex:none}
+.slot[data-right=yes] .mark,.ok{color:#12653c}.slot[data-right=no] .mark{color:var(--red)}
+.slot.over,.pool.over{outline:3px solid #2d9079;outline-offset:-2px}
+#sorting[data-pick=true] .slot:not(.over){border-color:#257e6c}
+.feedback{padding:7px 11px;margin:9px 0 0;min-height:38px;background:var(--pale);border-left:3px solid #398d77;font-size:.91rem}.feedback.warn{border-color:#b77443;background:var(--warm)}
+#errors{margin-top:8px;font-size:.87rem}#errors li{margin:4px 0}
+#selection{font-size:.85rem}.drag-ghost{position:fixed;top:0;left:0;padding:6px 10px;z-index:5;pointer-events:none;background:var(--pale);border:1px solid #2d9079;border-radius:6px;box-shadow:0 3px 10px #153b3c33}
+.form-row{margin:9px 0}table{border-collapse:collapse;width:100%;margin:10px 0}caption{text-align:left;color:var(--muted);margin-bottom:4px}td,th{border-bottom:1px solid var(--rule);text-align:left;padding:7px 5px}.warn-text{color:var(--orange)}textarea{display:block;width:100%;min-height:63px;border:1px solid var(--rule);border-radius:6px;background:white;margin:5px 0 7px;padding:8px}#reflect{margin-top:10px}#record{white-space:pre-wrap;padding:8px;overflow-wrap:anywhere}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.figure{width:min(100%,510px);justify-self:center}.exercise{grid-template-columns:1fr}#cards{grid-template-columns:repeat(auto-fit,minmax(139px,1fr));max-height:186px}.map-scroll .flow{min-width:0} .flow{grid-template-columns:repeat(4,minmax(0,1fr) 13px) minmax(0,1fr) 13px minmax(0,1fr)}}
+@media(max-width:650px){.flow{grid-template-columns:minmax(108px,1fr) 24px minmax(0,2fr);grid-template-rows:repeat(9,auto 18px) auto}.flow .slot{grid-area:var(--mobile-area)!important}.flow .arrow{grid-area:var(--mobile-area)!important;visibility:var(--mobile-visible,visible)}.flow .branch-link{color:#8e652c}.pool{position:sticky;top:0;z-index:2;box-shadow:0 3px 7px #16393012}#cards{max-height:136px}.slot .mini{width:42px;flex-basis:42px}.pool .helper{margin:3px 0}.map-panel{padding:10px}.nav button{font-size:.9rem}}
+
+.mobile-arrow{display:none}
+#quiz-items fieldset{border:1px solid var(--rule);border-radius:6px;margin:9px 0;padding:6px 10px 8px;min-width:0}
+#quiz-items legend{font-weight:700;font-size:.94rem;padding:0 3px}
+.choice{display:flex;align-items:flex-start;gap:7px;padding:2px 0;font-size:.91rem}
+.choice input{margin-top:5px;accent-color:var(--teal)}
+.answer-note{font-size:.87rem;color:#136243;margin-top:4px}.answer-note.wrong{color:var(--red)}
+.divider{border:0;border-top:1px solid var(--rule);margin:16px 0}
+@media(max-width:650px){.mobile-arrow{display:inline}.desktop-arrow{display:none}}
+.flow{min-width:0;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.55fr) 22px minmax(60px,.75fr);grid-template-rows:repeat(11,auto 17px) auto}
+.loop{grid-area:11/4/20/6;z-index:1;height:100%;position:relative;pointer-events:none;color:#8d552d;text-align:left}
+.loop:before{content:"";position:absolute;inset:24px 17px 24px 3px;border:2px solid #a76435;border-left:0}
+.loop .loop-arrow{position:absolute;top:9px;left:0;font-size:1.2rem;font-weight:700}
+.loop .loop-label{position:absolute;top:45%;right:18px;padding:2px 5px;background:var(--paper);font-size:.81rem}
+.figure .stage{background:#e5f0ea;background-image:none}.figure canvas{max-height:none}.flow .slot{min-height:49px}.pool{position:sticky;top:8px}.pool #cards{max-height:min(61vh,650px)}
+@media(max-width:850px){.pool{top:0;z-index:2}.pool #cards{max-height:145px}}
+@media(max-width:440px){.flow{grid-template-columns:minmax(0,1fr) 14px minmax(0,1.55fr) 12px minmax(50px,.62fr)}.slot .mini{width:25px;flex-basis:25px;height:25px}.slot .chip{font-size:.73rem;gap:2px}.slot .target{padding:2px;font-size:.73rem}.loop .loop-label{max-width:49px;right:5px}.loop:before{right:5px}.pool #cards{max-height:102px}}
+:root{color-scheme:dark;--paper:#142b3d;--page:#091724;--ink:#e7f5fb;--muted:#aecbd8;--rule:#36586d;--teal:#8de5dc;--pale:#183f49;--orange:#ffca95;--warm:#422b21;--red:#ffb0a1;--rose:#402825}
+body{background:radial-gradient(ellipse at 80% 0,#143749 0,transparent 60%),var(--page)}
+header h1{letter-spacing:.015em}.tabs{gap:8px}
+.panel,.figure,.pool,.map-panel{background:linear-gradient(150deg,#173749,#112536 75%);box-shadow:0 8px 22px #07162233}
+h2,h3{color:#e6f4fa}.primary{color:#082a30;background:#91e4df;border-color:#91e4df}.primary:hover:enabled{border-color:#d5fff5}
+button,select{background:#142f40}.helper,.group h3{color:var(--muted)}.chip[aria-pressed=true]{color:#b8f6e9}
+.slot,.slot[data-kind=branch]{background:#132d3e;border-color:#588498}.slot[data-kind=branch]{border-color:#9b8260;background:#24333d}
+.slot.filled{background:#183e49}.slot[data-right=yes]{border-color:#6bd7ae;background:#154030}.slot[data-right=no]{border-color:#e0937b;background:var(--rose)}
+.slot[data-right=yes] .mark,.ok,.answer-note{color:#99eac1}.answer-note.wrong{color:var(--red)}
+.handle,.mark{color:#add4d9}.flow .branch-link,.loop{color:#ffd19a}.loop:before{border-color:#aa8057}.mini{background:#183644}.drag-ghost{color:#eafffa}
+.figure .stage{background:#091923}.media-frame{width:100%;display:block;aspect-ratio:16/9;background:#0a1824;object-fit:contain}
+.media-actions{padding:8px 15px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:8px;justify-content:space-between}
+.media-actions span{color:var(--muted);font-size:.84rem}
+.course-link{color:#a7e8e1;text-underline-offset:3px}</style>
+</head>
+<body>
+<main>
+<header><div><p class="helper">高速铁路桥隧施工与维护 · 任务 2.2</p><h1>塔吊翻模施工工序交互推演</h1></div><a class="course-link" id="video-edition-link" href="液压爬模施工工序交互推演（视频版）.html">液压爬模视频课件</a><button id="reset">重新开始</button></header>
+<nav class="tabs" aria-label="推演模块">
+  <button id="tab-learn" aria-pressed="true">认识工序</button>
+  <button id="tab-sort" aria-pressed="false">排序拖拽</button>
+  <button id="tab-gate" aria-pressed="false">练习考核</button>
+</nav>
+<section id="sorting" aria-label="排序拖拽" hidden>
+  <div class="exercise">
+    <section class="pool" id="pool">
+      <div class="rowhead"><h2>待排序工序</h2><span id="placed-count" class="helper"></span></div>
+      <p class="helper">拖动卡片手柄，或点选卡片再点空位。</p>
+      <div id="cards" aria-label="工序卡"></div>
+      <p id="selection" role="status"></p>
+      <div class="actions"><button id="return" disabled>退回所选卡片</button></div>
+    </section>
+    <section class="map-panel">
+      <div class="rowhead"><h2>把卡片填进施工工艺流程图</h2></div>
+      <p class="helper">从上往下辨认主线，沿支线箭头接入配套工序。右侧回箭头表示翻升后继续下一节循环。</p>
+      <div class="map-scroll"><div class="flow" id="flow" aria-label="塔吊翻模施工工艺流程图"></div></div>
+      <div class="actions"><button class="primary" id="check">提交排序</button><button id="next" disabled>进入练习考核</button></div>
+      <p class="feedback" id="sort-feedback" role="status">14 个空位待填写。</p>
+      <ul id="errors" hidden></ul>
+    </section>
+  </div>
+</section>
+<div class="workspace" id="workspace">
+  <div class="panel">
+    <section id="learning" aria-label="认识工序">
+      <h2>认识工序</h2>
+      <p class="helper" id="learn-group"></p>
+      <p class="read-copy" id="learn-copy" aria-live="polite"></p>
+      <div id="learn-list"></div>
+      <div class="reader-nav"><button id="lesson-prev">上一工序</button><button id="lesson-next">下一工序</button><button id="start-sort" class="primary">开始排序</button></div>
+    </section>
+    <section id="gate" aria-label="练习考核" hidden>
+      <h2>练习考核</h2><div id="quiz-items"></div>
+      <div class="actions"><button class="primary" id="grade-quiz">提交选择题</button></div>
+      <p class="feedback" id="quiz-score" role="status">完成三道选择题后提交。</p>
+      <hr class="divider"><h3>应用题 · 下节模板能否拆出翻升？</h3>
+      <div class="form-row"><label for="case">题设记录</label><select id="case"><option value="pending">记录 A</option><option value="ready">记录 B</option></select></div>
+      <p id="case-items"></p>
+      <div class="actions"><button id="wait">等待条件并复核</button><button class="primary" id="allow">拆模并翻升</button></div>
+      <p class="feedback" id="case-feedback" role="status">根据记录选择下一步。</p>
+    </section>
+
+  </div>
+  <figure class="figure">
+    <figcaption><h2 id="scene-title">翻模施工示意</h2></figcaption>
+    <div class="stage"><canvas id="diagram" width="720" height="500" role="img" aria-describedby="scene-status">施工示意随当前工序与拆模判断更新。</canvas></div>
+    <p id="scene-status" class="helper" aria-live="polite">等待布置工序。</p>
+  </figure>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lanes=[{title:'施工主线',cards:[
+  [
+    "prep",
+    "施工准备",
+    "按专项方案复核墩位、塔吊、作业平台和模板进场条件。"
+  ],
+  [
+    "assembly",
+    "模板组装",
+    "制作完成的模板进场试拼，核对分块编号、拼缝及连接件。"
+  ],
+  [
+    "inner",
+    "立内模",
+    "以空心墩示例，辨认墩壁内侧模板，它限定箱室的轮廓。"
+  ],
+  [
+    "rebar",
+    "钢筋绑扎",
+    "结合墩身分节布置，固定竖向钢筋、箍筋及拉筋。"
+  ],
+  [
+    "outer",
+    "立外模",
+    "外模板围在钢筋外侧，复核位置、拼缝及连接。"
+  ],
+  [
+    "first",
+    "浇注第一节混凝土",
+    "先在已立好的模板内浇注首节墩身，建立后续翻模的起始节段。"
+  ],
+  [
+    "cure",
+    "养护",
+    "对已浇筑段进行养护，跟踪混凝土强度及后续工序所需条件。"
+  ],
+  [
+    "second",
+    "浇注第二节混凝土",
+    "模板接高后继续浇注上部节段，观察新旧混凝土所在位置。"
+  ],
+  [
+    "strip",
+    "拆除第一节模板",
+    "确认下部混凝土达到拆模条件后，拆出待翻升的下节模板。"
+  ],
+  [
+    "flip",
+    "翻升立模",
+    "塔吊将拆出的模板翻升到上方重新就位，随后进入下一节施工循环。"
+  ],
+  [
+    "top",
+    "循环上升至墩顶，拆除翻模",
+    "反复接高至墩顶，按方案确认拆模条件，再处理剩余的翻模构件。"
+  ],
+  [
+    "platform",
+    "拆除平台",
+    "墩顶模板拆除后，按专项方案组织平台拆除、吊运和构件清点。"
+  ]
+]},{title:'配套工序',cards:[
+  [
+    "make",
+    "模板制作",
+    "在加工区制作模板分块和加劲构件，供模板组装使用。"
+  ],
+  [
+    "process",
+    "钢筋加工",
+    "按图加工并标识钢筋，供墩身相应节段绑扎。"
+  ]
+]}];
+const all=lanes.flatMap(lane=>lane.cards);
+const byId=new Map(all.map(card=>[card[0],card]));
+const bank=['strip','inner','cure','make','first','platform','rebar','second','outer','prep','flip','process','assembly','top'];
+const ordered=all.map(([id])=>id);
+const mapNodes=[];
+const arrows=[];
+function slot(id,row,col,kind='main'){mapNodes.push({id,desktop:[row,col],mobile:[row,col],kind});}
+function arrow(symbol,row,col,branch=false){arrows.push({symbol,desktop:[row,col],mobile:[row,col],mobileSymbol:symbol,branch});}
+for(const [i,[id]] of lanes[0].cards.entries()){
+ slot(id,i*2+1,3);
+ if(i<11)arrow('↓',i*2+2,3);
+}
+slot('make',3,1,'branch');arrow('→',3,2,true);
+slot('process',7,1,'branch');arrow('→',7,2,true);
+let positions,selected,flowOK,scores,dragging,lesson,visited,touch;
+
+const thumbnails=new Map();
+
+function elem(tag,label,classes){
+  const node=document.createElement(tag);
+  if(label!==undefined)node.textContent=label;
+  if(classes)node.className=classes;
+  return node;
+}
+function button(label,action,classes){
+  const b=elem('button',label,classes);
+  b.type='button';
+  b.addEventListener('click',action);
+  return b;
+}
+function feedback(id,message,warning=false){
+  $(id).textContent=message;
+  $(id).classList.toggle('warn',warning);
+}
+function thumbnail(id){
+  const img=new Image();
+  img.className='mini';
+  img.src=thumbnails.get(id);
+  img.alt='';
+  img.width=90;
+  img.height=63;
+  img.draggable=false;
+  return img;
+}
+function chip(id,action){
+  const b=button(undefined,action,'chip');
+  b.dataset.card=id;
+  b.append(thumbnail(id),elem('span',byId.get(id)[1]));
+  return b;
+}
+function readLesson(id){
+  lesson=id;
+  visited.add(id);
+  const index=ordered.indexOf(id);
+  const group=lanes.find(l=>l.cards.some(c=>c[0]===id));
+  const position=group.cards.findIndex(c=>c[0]===id);
+  const following=group.cards[position+1];
+  $('learn-copy').textContent=group===lanes[0]?(following?'接下来 · '+following[1]:'本流程图到此结束。'):'配套工序可在排序图中查看关联位置。';
+  $('lesson-prev').disabled=index===0;
+  $('lesson-next').disabled=index===ordered.length-1;
+  $('learning').querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.card===id)));
+  showScene(id);
+}
+function buildLearning(){
+  for(const group of lanes){
+    const section=elem('section',undefined,'group');
+    const list=elem('div',undefined,'learn-items');
+    section.append(elem('h3',group.title),list);
+    for(const [id] of group.cards)list.append(chip(id,()=>readLesson(id)));
+    $('learn-list').append(section);
+  }
+}
+function setPhase(value){
+  for(const scene of ['learn','sort','gate']){
+    $(scene==='learn'?'learning':scene==='sort'?'sorting':'gate').hidden=scene!==value;
+    $('tab-'+scene).setAttribute('aria-pressed',String(scene===value));
+  }
+  $('workspace').hidden=value==='sort';
+  $('learning').hidden=value!=='learn';
+  $('gate').hidden=value!=='gate';
+  if(value==='learn')readLesson(lesson);
+  if(value==='gate')renderCase();
+}
+function invalidate(){
+  flowOK=false;
+  scores=null;
+  $('next').disabled=true;
+  $('errors').replaceChildren();
+  $('errors').hidden=true;
+}
+function lookup(id){
+  return Object.keys(positions).find(slot=>positions[slot]===id);
+}
+function place(id,destination){
+  if(!byId.has(id)||(destination!==null&&!byId.has(destination)))return;
+  const from=lookup(id);
+  if(destination===from)return;
+  if(from){
+    if(destination&&positions[destination])positions[from]=positions[destination];
+    else delete positions[from];
+  }
+  if(destination)positions[destination]=id;
+  selected=null;
+  invalidate();
+  renderSort();
+  feedback('sort-feedback',destination?'已放置「'+byId.get(id)[1]+'」。':'「'+byId.get(id)[1]+'」已退回待排序区。');
+  const selector=destination?'[data-slot="'+destination+'"] [data-card]':'#cards [data-card="'+id+'"]';
+  document.querySelector(selector)?.focus({preventScroll:true});
+}
+function select(id){
+  selected=selected===id?null:id;
+  highlight();
+}
+function highlight(){
+  $('sorting').dataset.pick=String(Boolean(selected));
+  $('selection').textContent=selected?'已选「'+byId.get(selected)[1]+'」，点一个空位或已填位置。':'';
+  $('sorting').querySelectorAll('[data-card]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.card===selected)));
+  $('return').disabled=!selected||!lookup(selected);
+}
+function acceptSlot(id){
+  if(selected&&selected!==positions[id])place(selected,id);
+  else if(positions[id])select(positions[id]);
+  else feedback('sort-feedback','先选一张工序卡，再点这个位置。');
+}
+function draggable(b,id){
+  b.draggable=true;
+  const handle=elem('span','⠿','handle');
+  handle.setAttribute('aria-hidden','true');
+  b.prepend(handle);
+  b.addEventListener('dragstart',event=>{
+    dragging=id;
+    event.dataTransfer.effectAllowed='move';
+    event.dataTransfer.setData('text/plain',id);
+  });
+  b.addEventListener('dragend',clearDrag);
+  handle.addEventListener('pointerdown',event=>startTouch(event,id));
+}
+function clearDrag(){
+  dragging=null;
+  document.querySelectorAll('.over').forEach(node=>node.classList.remove('over'));
+}
+function dropTarget(node,callback){
+  node.addEventListener('dragover',event=>{
+    if(!dragging)return;
+    event.preventDefault();
+    node.classList.add('over');
+  });
+  node.addEventListener('dragleave',event=>{
+    if(!node.contains(event.relatedTarget))node.classList.remove('over');
+  });
+  node.addEventListener('drop',event=>{
+    if(!dragging)return;
+    event.preventDefault();
+    const id=dragging;
+    clearDrag();
+    callback(id);
+  });
+}
+function startTouch(event,id){
+  if(event.pointerType==='mouse'||touch)return;
+  event.preventDefault();
+  const ghost=elem('div',byId.get(id)[1],'drag-ghost');
+  document.body.append(ghost);
+  touch={id,pointer:event.pointerId,x:event.clientX,y:event.clientY,target:null,ghost,moved:false,startX:event.clientX,startY:event.clientY};
+  event.target.setPointerCapture(event.pointerId);
+  touch.tick=requestAnimationFrame(trackTouch);
+}
+function trackTouch(){
+  if(!touch)return;
+  if(touch.moved){
+    const edge=65;
+    if(touch.y<edge)window.scrollBy(0,-11);
+    if(touch.y>innerHeight-edge)window.scrollBy(0,11);
+  }
+  touch.ghost.style.transform='translate('+Math.max(3,touch.x-55)+'px,'+Math.max(0,touch.y-40)+'px)';
+  const target=document.elementFromPoint(touch.x,touch.y)?.closest('[data-slot],#pool')||null;
+  if(touch.target!==target){
+    touch.target?.classList.remove('over');
+    target?.classList.add('over');
+    touch.target=target;
+  }
+  touch.tick=requestAnimationFrame(trackTouch);
+}
+function releaseTouch(event){
+  if(!touch||event.pointerId!==touch.pointer)return;
+  const {id,ghost,moved,tick}=touch;
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-slot],#pool');
+  ghost.remove();
+  cancelAnimationFrame(tick);
+  touch=null;
+  clearDrag();
+  if(event.type==='pointercancel')return;
+  if(!moved){select(id);return;}
+  if(target)place(id,target.dataset.slot??null);
+}
+function grid(node,desktop,mobile){
+  node.style.gridArea=desktop.join(' / ');
+  node.style.setProperty('--mobile-area',mobile.join(' / '));
+}
+function renderSort(){
+  const used=Object.values(positions);
+  $('placed-count').textContent='已填 '+used.length+' / '+ordered.length;
+  $('cards').replaceChildren();
+  for(const id of bank.filter(id=>!used.includes(id))){
+    const b=chip(id,()=>select(id));
+    draggable(b,id);
+    $('cards').append(b);
+  }
+  if(used.length===ordered.length)$('cards').append(elem('p','工序卡已全部放入流程图。','helper'));
+
+  const graph=$('flow');
+  graph.replaceChildren();
+  for(const node of mapNodes){
+    const slot=elem('div',undefined,'slot');
+    slot.dataset.kind=node.kind;
+    slot.dataset.slot=node.id;
+    const number=mapNodes.indexOf(node)+1;
+    grid(slot,node.desktop,node.mobile);
+    const id=positions[node.id];
+    if(id){
+      slot.classList.add('filled');
+      const b=chip(id,()=>acceptSlot(node.id));
+      b.setAttribute('aria-label','位置 '+number+'，'+byId.get(id)[1]);
+      draggable(b,id);
+      slot.append(b);
+      if(scores){
+        const right=id===node.id;
+        slot.dataset.right=right?'yes':'no';
+        const mark=elem('span',right?'✓':'×','mark');
+        mark.setAttribute('aria-label',right?'正确':'需调整');
+        slot.append(mark);
+      }
+    }else{
+      const label=String(number).padStart(2,'0');
+      const b=button(label+'　放入工序',()=>acceptSlot(node.id),'target');
+      b.setAttribute('aria-label','位置 '+number+'，放入工序');
+      slot.append(b);
+    }
+    dropTarget(slot,id=>place(id,node.id));
+    graph.append(slot);
+  }
+  for(const item of arrows){
+    const a=elem('span',undefined,'arrow'+(item.branch?' branch-link':''));
+    a.setAttribute('aria-hidden','true');
+    grid(a,item.desktop,item.mobile);
+    a.append(elem('span',item.symbol,'desktop-arrow'),elem('span',item.mobileSymbol,'mobile-arrow'));
+    graph.append(a);
+  }
+  const loop=elem('div',undefined,'loop');
+  loop.setAttribute('role','img');
+  loop.setAttribute('aria-label','翻升立模后回到浇注阶段，施工进入下一节循环');
+  loop.append(elem('span','←','loop-arrow'),elem('span','下一节循环','loop-label'));
+  graph.append(loop);
+  highlight();
+}
+function checkFlow(){
+  const missing=ordered.length-Object.keys(positions).length;
+  if(missing){
+    feedback('sort-feedback','还有 '+missing+' 个空位，请填完再提交。',true);
+    return;
+  }
+  const wrong=mapNodes.filter(n=>positions[n.id]!==n.id);
+  scores={good:ordered.length-wrong.length,total:ordered.length};
+  flowOK=wrong.length===0;
+  $('next').disabled=!flowOK;
+  renderSort();
+  feedback('sort-feedback','正确 '+scores.good+' / '+scores.total+'。'+(flowOK?'可以进入练习考核。':'可以调整标有 × 的卡片，再次提交。'),!flowOK);
+  $('errors').replaceChildren(...wrong.map(n=>{
+    const text='位置 '+(mapNodes.indexOf(n)+1)+' · '+byId.get(n.id)[2];
+    return elem('li',text);
+  }));
+  $('errors').hidden=flowOK;
+}
+
+function paint(canvas,id){
+ const ctx=canvas.getContext('2d'); ctx.setTransform(canvas.width/160,0,0,canvas.height/111,0,0);
+ const ink='#234849',teal='#2c8173',mint='#acd3bd',gray='#a1bbb5',rust='#a65b2c',orange='#efb27e',soil='#e2c697',sky='#e5f0ea';
+ function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+ function l(points,color=ink,w=1.4){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.stroke();}
+ function a(x,y,X,Y,color=teal){l([[x,y],[X,Y]],color,2);const t=Math.atan2(Y-y,X-x);l([[X-6*Math.cos(t-.5),Y-6*Math.sin(t-.5)],[X,Y],[X-6*Math.cos(t+.5),Y-6*Math.sin(t+.5)]],color,2);}
+ function grid(x,y,w,h,tone){r(x,y,w,h,tone);for(let i=0;i<=4;i++)l([[x+i*w/4,y],[x+i*w/4,y+h]],ink,.85);for(let i=0;i<=3;i++)l([[x,y+i*h/3],[x+w,y+i*h/3]],ink,.8);}
+ function cage(x,y,w,h){for(let i=0;i<=5;i++)l([[x+i*w/5,y],[x+i*w/5,y+h]],rust,1.2);for(let j=4;j<h;j+=7)l([[x,y+j],[x+w,y+j]],rust,.95);}
+ function pier(top){r(58,top,43,92-top,gray);l([[58,92],[58,top],[101,top],[101,92]]);r(53,91,53,5,'#81978f');}
+ function crane(){l([[30,94],[30,16],[127,16]],teal,3);for(let y=21;y<93;y+=12)l([[31,y],[23,y+11],[30,y+11]],teal,.9);l([[31,16],[32,6],[115,16]],ink,1);l([[110,16],[110,32],[106,35],[103,33]],ink,1.4);}
+ function platform(y){r(45,y,70,5,rust);l([[46,y],[46,y-8],[115,y-8],[115,y]],rust);for(let x=49;x<115;x+=13)l([[x,y-8],[x,y]],rust,.8);}
+ r(0,0,160,111,sky);r(10,95,140,7,soil);l([[10,95],[150,95]],rust,1);
+ switch(id){
+ case 'prep':crane();r(56,83,49,12,gray);l([[80,75],[80,92],[73,85],[87,85]],rust,1.7);break;
+ case 'make':grid(37,28,70,34,orange);l([[44,80],[107,80],[112,65],[39,65],[44,80]],ink,2);a(126,34,116,46);break;
+ case 'assembly':grid(21,34,42,40,orange);grid(98,34,42,40,orange);a(68,55,91,55);break;
+ case 'inner':r(35,30,89,52,gray);r(57,43,45,26,sky);grid(59,45,41,22,mint);a(80,13,80,40);break;
+ case 'process':r(23,75,104,7,gray);for(let y=31;y<=61;y+=10)l([[28,y],[86,y],[106,y+10]],rust,2.4);a(124,31,105,42);break;
+ case 'rebar':pier(73);cage(62,23,35,49);a(129,39,102,39);break;
+ case 'outer':pier(77);cage(64,33,32,43);grid(43,27,13,52,orange);grid(104,27,13,52,orange);a(25,49,43,49);a(135,50,117,50);break;
+ case 'first':pier(65);grid(51,57,56,34,orange);r(58,67,43,24,gray);l([[121,24],[89,24],[78,60]],ink,2.9);a(78,54,78,69,rust);break;
+ case 'cure':pier(56);r(53,56,53,35,mint);l([[51,56],[107,56],[107,91]],teal,2);for(const x of [60,73,86,99])a(x,33,x,48,'#39839a');break;
+ case 'second':pier(46);grid(52,42,55,24,orange);l([[58,68],[102,68]],teal,2);l([[119,19],[95,19],[86,40]],ink,2.9);a(85,34,85,54,rust);break;
+ case 'strip':pier(43);grid(52,36,55,29,orange);grid(17,66,30,26,orange);a(58,77,47,77,rust);break;
+ case 'flip':pier(42);crane();grid(54,50,48,23,orange);grid(92,26,35,18,mint);a(127,66,128,44);break;
+ case 'top':pier(26);r(53,23,53,4,teal);grid(110,28,29,23,orange);a(100,41,112,41,rust);platform(62);break;
+ case 'platform':pier(25);platform(37);r(117,69,22,5,orange);a(123,43,128,64,rust);break;
+ }
+}
+function makeThumbnail(id){
+ const canvas=document.createElement('canvas');canvas.width=160;canvas.height=111;paint(canvas,id);return canvas.toDataURL('image/png');
+}
+function showScene(id){
+ const item=byId.get(id);$('scene-title').textContent=item[1];$('scene-status').textContent=item[2];
+ $('diagram').setAttribute('aria-label',item[1]+'施工示意');paint($('diagram'),id);
+}
+
+const questions=[
+ ['图中「模板制作」直接与哪个节点关联？',['模板组装','立外模','拆除平台'],0,'模板制作支线接入模板组装。'],
+ ['下节模板翻升后，接下来进入哪项作业？',['立即拆除平台','重复下一节施工循环','回到开工准备'],1,'翻升立模后继续下一节施工，直至到达墩顶。'],
+ ['施工到墩顶并确认条件后，图中的收尾顺序是什么？',['拆除平台，再拆除翻模','继续浇注第一节','拆除翻模，再拆除平台'],2,'主线末端先拆除翻模，再拆除平台。']
+];
+const reports={
+ pending:{status:'下节混凝土拆模条件未确认',allowed:false,note:'等待核查并确认下节混凝土达到拆模条件，再安排拆模和翻升。'},
+ ready:{status:'下节混凝土拆模条件与专项方案要求已确认',allowed:true,note:'按题设可安排拆除下节模板并翻升。'}
+};
+function renderCase(){
+ const test=reports[$('case').value];
+ $('case-items').textContent=test.status;
+ feedback('case-feedback','根据记录选择下一步。');
+ showScene('strip');
+}
+function decide(action){
+ const test=reports[$('case').value],correct=action===test.allowed;
+ feedback('case-feedback',(correct?'判断正确。':'请重新判断。')+test.note,!correct);
+ showScene(correct&&test.allowed?'flip':'strip');
+}
+
+let quizScore;
+function buildQuiz(){
+  const list=$('quiz-items');
+  for(const [i,[prompt,options]] of questions.entries()){
+    const group=elem('fieldset');
+    group.append(elem('legend',(i+1)+'. '+prompt));
+    for(const [j,option] of options.entries()){
+      const label=elem('label',undefined,'choice');
+      const input=elem('input');
+      input.type='radio';input.name='question-'+i;input.value=j;
+      input.addEventListener('change',()=>{
+        if(quizScore===null)return;
+        quizScore=null;
+        list.querySelectorAll('.answer-note').forEach(n=>{n.hidden=true;});
+        feedback('quiz-score','答案已调整，可以重新提交。');
+      });
+      label.append(input,elem('span',option));
+      group.append(label);
+    }
+    const note=elem('p',undefined,'answer-note');
+    note.hidden=true;
+    group.append(note);
+    list.append(group);
+  }
+}
+function gradeQuiz(){
+  const answers=questions.map((q,i)=>document.querySelector('input[name="question-'+i+'"]:checked'));
+  if(answers.some(x=>!x)){
+    feedback('quiz-score','请答完三道题再提交。',true);
+    return;
+  }
+  quizScore=0;
+  questions.forEach((q,i)=>{
+    const right=Number(answers[i].value)===q[2];
+    if(right)quizScore++;
+    const note=$('quiz-items').children[i].querySelector('.answer-note');
+    note.hidden=false;
+    note.classList.toggle('wrong',!right);
+    note.textContent=(right?'答对了。':'请再想一想。')+q[3];
+  });
+  feedback('quiz-score','选择题 '+quizScore+' / '+questions.length+'。',quizScore!==questions.length);
+}
+function reset(){
+  positions={};selected=null;dragging=null;lesson='prep';visited=new Set();
+  $('case').value='pending';
+  quizScore=null;
+  $('quiz-items').querySelectorAll('input').forEach(radio=>{radio.checked=false;});
+  $('quiz-items').querySelectorAll('.answer-note').forEach(note=>{note.hidden=true;});
+  feedback('quiz-score','完成三道选择题后提交。');
+  invalidate();
+  renderSort();
+  setPhase('learn');
+  feedback('sort-feedback','14 个空位待填写。');
+}
+for(const id of ordered)thumbnails.set(id,makeThumbnail(id));
+buildLearning();
+buildQuiz();
+dropTarget($('pool'),id=>place(id,null));
+document.addEventListener('pointermove',event=>{
+  if(!touch||event.pointerId!==touch.pointer)return;
+  touch.x=event.clientX;touch.y=event.clientY;
+  if(Math.hypot(touch.x-touch.startX,touch.y-touch.startY)>7)touch.moved=true;
+});
+document.addEventListener('pointerup',releaseTouch);
+document.addEventListener('pointercancel',releaseTouch);
+for(const phase of ['learn','sort','gate'])$('tab-'+phase).addEventListener('click',()=>setPhase(phase));
+$('reset').addEventListener('click',reset);
+$('return').addEventListener('click',()=>{if(selected)place(selected,null);});
+$('check').addEventListener('click',checkFlow);
+$('start-sort').addEventListener('click',()=>setPhase('sort'));
+$('next').addEventListener('click',()=>setPhase('gate'));
+$('lesson-prev').addEventListener('click',()=>readLesson(ordered[ordered.indexOf(lesson)-1]));
+$('lesson-next').addEventListener('click',()=>readLesson(ordered[ordered.indexOf(lesson)+1]));
+$('grade-quiz').addEventListener('click',gradeQuiz);
+$('case').addEventListener('change',renderCase);
+$('wait').addEventListener('click',()=>decide(false));
+$('allow').addEventListener('click',()=>decide(true));
+reset();
+</script>
+</body>
+</html>
