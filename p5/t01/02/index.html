@@ -156,7 +156,7 @@ const stops = [
   {
     km:'DK18+120', area:'洞口仰坡截水沟', phenomenon:'泥砂和碎石堵塞', revisit:'沿截水沟复查上游积水和下游出路',
     title:'找到洞口截水沟的堵点', hint:'沿沟观察哪里堆着泥砂碎石，并对照它上方的积水。',
-    eye:[-10.7,-22.6,24], target:[1.1,-12.2,11.4], lens:31,
+    eye:[-13.94,-18.9,24], target:[-2.14,-8.5,11.4], lens:27,
     match:/洞口截水沟泥砂堵点/, correct:1,
     pins:[[1.12,-14.4,11.7],[1.12,-11.7,12.03],[3.2,-11.27,11.4]],
     types:['边墙线状湿迹','泥砂和碎石堵塞','衬砌裂缝'], checks:['沿截水沟复查上游积水和下游出路','查看洞内拱顶设备','只记录洞门外观']
@@ -353,7 +353,9 @@ function render() {
     projection.set(...item.point).project(camera);
     const x=(projection.x+1)*w/2, y=(1-projection.y)*h/2;
     el.hidden=projection.z< -1||projection.z>1||x<17||x>w-17||y<30||y>h-17;
-    const shift = state.view==='section' ? ({branch:[-35,-10],ditch:[32,-3],exit:[40,25]}[item.id] || [0,0]) : [0,0];
+    const sectionShifts={branch:[-35,-10],ditch:[32,-3],exit:[40,25]};
+    const portalLabel=frameNumber()===0 && item.id==='2';
+    const shift=state.view==='section'?(sectionShifts[item.id]||[0,0]):portalLabel?[19,-18]:[0,0];
     el.classList.toggle('bridged',shift[0]!==0||shift[1]!==0);
     el.style.setProperty('--leader-x',-shift[0]+'px');
     el.style.setProperty('--leader-y',-shift[1]+'px');
@@ -671,6 +673,9 @@ try {
 paint();
 resize();
 })();
+
+
+
 
 
 
